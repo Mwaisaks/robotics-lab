@@ -17,6 +17,8 @@ import {
   PHASE_CIRCUIT,
   PHASE_MENU,
   PHASE_MICRO,
+  PHASE_BOARD,
+  PHASE_CODE,
   MICRO_ENABLED,
   PHASE_PLAYING,
   PHASE_PROGRAM,
@@ -136,9 +138,9 @@ export class GameSystem extends createSystem({
       'time-value', 'score-value', 'feedback', 'result-score', 'result-detail',
       'star-1', 'star-2', 'star-3',
       'howto-button', 'tutorial-view', 'skip-button',
-      'menu-view', 'level1-button', 'level2-button', 'level3-button', 'build-button', 'level4-button', 'level4-label', 'exit-button-menu',
+      'menu-view', 'level1-button', 'level2-button', 'level3-button', 'build-button', 'level4-button', 'level4-label', 'level5-button', 'tick-5', 'level6-button', 'tick-6', 'exit-button-menu',
       'menu-button-start', 'menu-button-result', 'menu-button-play', 'next-level-button',
-      'program-view', 'circuit-view', 'build-view', 'micro-view', 'tick-1', 'tick-2', 'tick-3', 'tick-3b',
+      'program-view', 'circuit-view', 'build-view', 'micro-view', 'board-view', 'code-view', 'tick-1', 'tick-2', 'tick-3', 'tick-3b',
     ]) {
       this.ui[id] = panel.getElementById(id) ?? undefined;
     }
@@ -171,6 +173,12 @@ export class GameSystem extends createSystem({
       },
       'level4-button': () => {
         if (this.phase() === PHASE_MENU && MICRO_ENABLED) this.startLevel(5);
+      },
+      'level5-button': () => {
+        if (this.phase() === PHASE_MENU) this.startLevel(6);
+      },
+      'level6-button': () => {
+        if (this.phase() === PHASE_MENU) this.startLevel(7);
       },
       'next-level-button': () => {
         if (this.phase() === PHASE_RESULT) this.startLevel(2);
@@ -213,12 +221,14 @@ export class GameSystem extends createSystem({
   }
 
   /** Opens a level from the menu or a NEXT LEVEL button. */
-  startLevel(level: 1 | 2 | 3 | 4 | 5): void {
+  startLevel(level: 1 | 2 | 3 | 4 | 5 | 6 | 7): void {
     const phase = this.phase();
     if (phase === PHASE_PROGRAM) NAV.stopProgram();
     if (phase === PHASE_CIRCUIT) NAV.stopCircuit();
     if (phase === PHASE_BUILD) NAV.stopBuild();
     if (phase === PHASE_MICRO) NAV.stopMicro();
+    if (phase === PHASE_BOARD) NAV.stopBoard();
+    if (phase === PHASE_CODE) NAV.stopCode();
     this.stopRound();
     if (level === 1) {
       setLabMode(this.world, 'sort');
@@ -228,12 +238,14 @@ export class GameSystem extends createSystem({
     }
     this.fitHeightToPlayer();
     setLabMode(this.world, 'program');
-    const next = level === 2 ? PHASE_PROGRAM : level === 3 ? PHASE_CIRCUIT : level === 5 ? PHASE_MICRO : PHASE_BUILD;
+    const next = level === 2 ? PHASE_PROGRAM : level === 3 ? PHASE_CIRCUIT : level === 5 ? PHASE_MICRO : level === 6 ? PHASE_BOARD : level === 7 ? PHASE_CODE : PHASE_BUILD;
     this.state.setValue(GameState, 'phase', next);
     this.showView(next);
     if (level === 2) NAV.startProgram();
     else if (level === 3) NAV.startCircuit();
     else if (level === 5) NAV.startMicro();
+    else if (level === 6) NAV.startBoard();
+    else if (level === 7) NAV.startCode();
     else NAV.startBuild();
   }
 
@@ -256,12 +268,14 @@ export class GameSystem extends createSystem({
     if (phase === PHASE_CIRCUIT) NAV.stopCircuit();
     if (phase === PHASE_BUILD) NAV.stopBuild();
     if (phase === PHASE_MICRO) NAV.stopMicro();
+    if (phase === PHASE_BOARD) NAV.stopBoard();
+    if (phase === PHASE_CODE) NAV.stopCode();
     this.stopRound();
     setLabMode(this.world, 'sort');
     this.state.setValue(GameState, 'phase', PHASE_MENU);
     this.showView(PHASE_MENU);
     // Menu ticks: Light it up (3a) and Build the robot (3b) are separate buttons now.
-    const ticks = [['tick-1', 1], ['tick-2', 2], ['tick-3', '3a'], ['tick-3b', '3b']] as const;
+    const ticks = [['tick-1', 1], ['tick-2', 2], ['tick-3', '3a'], ['tick-3b', '3b'], ['tick-5', 5], ['tick-6', 6]] as const;
     for (const [id, level] of ticks) {
       this.ui[id]?.setProperties({ display: isLevelDone(level) ? 'flex' : 'none' });
     }
@@ -283,6 +297,8 @@ export class GameSystem extends createSystem({
     this.ui['circuit-view']?.setProperties({ display: phase === PHASE_CIRCUIT ? 'flex' : 'none' });
     this.ui['build-view']?.setProperties({ display: phase === PHASE_BUILD ? 'flex' : 'none' });
     this.ui['micro-view']?.setProperties({ display: phase === PHASE_MICRO ? 'flex' : 'none' });
+    this.ui['board-view']?.setProperties({ display: phase === PHASE_BOARD ? 'flex' : 'none' });
+    this.ui['code-view']?.setProperties({ display: phase === PHASE_CODE ? 'flex' : 'none' });
   }
 
   fitHeightToPlayer(): void {

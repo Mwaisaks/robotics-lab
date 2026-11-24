@@ -51,6 +51,8 @@ const ACTIVITY_NAMES: Record<ActivityId, string> = {
   circuit: 'Light it up (a simplified circuit: battery, switch, resistor and LED wired in a loop)',
   build: 'Build the robot (snap wheels, motors and a controller board onto a chassis)',
   micro: 'Microcontroller lab (a simplified board: wire an LED to D13 and a distance sensor to 5V/D7/D8/GND, then program IF NEAR LED ON ELSE LED OFF)',
+  board: 'Meet the board (tap the parts of a simplified microcontroller board: USB port, power jack, main chip, digital pins, analog pins, power pins; then a quiz asks which part does a job)',
+  code: 'Code the board (a simplified board simulator: students write C-like board code with setup(), loop(), pinMode, digitalWrite, digitalRead, analogRead, analogWrite on PWM pins 3 5 6 9 10 11, delay and Serial.println; tasks: tap each pin type, blink D13, three LEDs on, fade with PWM, print a sensor value, read a button)',
   arm: 'Control the arm (move base, shoulder and elbow joints to reach targets)',
 };
 

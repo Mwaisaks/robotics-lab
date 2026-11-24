@@ -8,6 +8,8 @@
 import { World } from '@iwsdk/core';
 import projectOptions from 'virtual:iwsdk-project';
 import { ArmSystem } from './arm-system.js';
+import { BoardSystem } from './board.js';
+import { CodeSystem } from './code.js';
 import { BuildSystem } from './build.js';
 import { CircuitSystem } from './circuit.js';
 import { DebugSystem } from './debug.js';
@@ -60,6 +62,8 @@ World.create(
   world.registerSystem(CircuitSystem);
   world.registerSystem(BuildSystem);
   world.registerSystem(MicroSystem);
+  world.registerSystem(BoardSystem);
+  world.registerSystem(CodeSystem);
   world.registerSystem(BrowserModeSystem);
   world.registerSystem(HintPanelSystem);
   world.registerSystem(LabEnvironmentSystem);

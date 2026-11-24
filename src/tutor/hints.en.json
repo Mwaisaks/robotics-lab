@@ -29,5 +29,17 @@
     "SHORT_CIRCUIT": "That's a short circuit: 5V joined straight to GND. Power must go through a part first.",
     "PROGRAM_INCOMPLETE": "A decision needs both branches. Use IF NEAR, an action, ELSE, then an action.",
     "LOGIC_REVERSED": "Check what each branch does. LED ON belongs under IF NEAR, LED OFF under ELSE."
+  },
+  "board": {
+    "WRONG_PART": "Look again at what that part does. Each part on the board has one main job."
+  },
+  "code": {
+    "CODE_SYNTAX": "Check the line Robo marked. Most lines end with ; and every { needs a }.",
+    "CODE_UNDECLARED": "Check the spelling. The board cares about capital letters: digitalWrite, not digitalwrite.",
+    "CODE_NO_SETUP_LOOP": "Every program needs void setup() and void loop(). Setup runs once, loop runs forever.",
+    "PIN_NOT_OUTPUT": "Tell the pin its job first: pinMode(pin, OUTPUT) in setup().",
+    "PIN_NOT_PWM": "Only pins marked ~ can fade. Use 3, 5, 6, 9, 10 or 11.",
+    "PIN_INVALID": "That pin isn't on the board. Digital pins are 0 to 13, analog pins A0 to A5.",
+    "CODE_RUNTIME": "The program stopped on the marked line. Check list sizes and numbers you divide by."
   }
 }

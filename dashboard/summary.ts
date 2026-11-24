@@ -59,6 +59,8 @@ export const ACTIVITY_LABELS: Record<ActivityId, string> = {
   circuit: '3 Light it up',
   build: '3B Build the robot',
   micro: '4 Microcontroller lab',
+  board: '5 Meet the board',
+  code: '6 Code the board',
   arm: 'Control the arm',
 };
 

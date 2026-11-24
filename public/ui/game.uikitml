@@ -329,6 +329,41 @@
     color: #ffffff;
   }
 
+  .code-listing {
+    padding-x: 12px;
+    padding-y: 8px;
+    border-radius: 10px;
+    background-color: #15171c;
+    color: #d7e3f4;
+    font-size: 14px;
+    line-height: 18px;
+    white-space: pre;
+    height: 300px;
+    overflow: hidden;
+  }
+
+  .code-small {
+    color: #3a3b40;
+    font-size: 17px;
+    white-space: pre-line;
+  }
+
+  .code-small:dark {
+    color: #dddfe3;
+  }
+
+  .code-serial {
+    padding-x: 10px;
+    padding-y: 6px;
+    border-radius: 8px;
+    background-color: #0d1f12;
+    color: #7ee787;
+    font-size: 15px;
+    white-space: pre;
+    height: 64px;
+    overflow: hidden;
+  }
+
   .dist-button {
     height: 62px;
     justify-content: center;
@@ -362,6 +397,14 @@
     <div class="group">INTERMEDIATE</div>
     <Button id="level4-button" class="menu-button">
       <ButtonLabel id="level4-label" class="menu-label">4  MICROCONTROLLER LAB</ButtonLabel>
+    </Button>
+    <Button id="level5-button" class="menu-button">
+      <ButtonLabel id="level5-label" class="menu-label">5  MEET THE BOARD</ButtonLabel>
+      <ButtonIcon><Check id="tick-5" class="tick" style="display: none"></Check></ButtonIcon>
+    </Button>
+    <Button id="level6-button" class="menu-button">
+      <ButtonLabel id="level6-label" class="menu-label">6  CODE THE BOARD</ButtonLabel>
+      <ButtonIcon><Check id="tick-6" class="tick" style="display: none"></Check></ButtonIcon>
     </Button>
     <div class="group">ADVANCED</div>
     <div id="advanced-soon" class="soon">Coming soon: arm control, IK, PID</div>
@@ -757,6 +800,85 @@
       <div class="body">Your sensor controls the LED.</div>
       <Button id="menu-button-micro-done" class="button-small" variant="secondary">
         <ButtonLabel class="button-small-label">MENU</ButtonLabel>
+      </Button>
+    </div>
+  </div>
+  <div id="board-view" class="view" style="display: none">
+    <div class="prog-head">
+      <div id="board-step" class="stat-label">LEVEL 5  STEP 1/2  EXPLORE</div>
+      <Button id="menu-button-board" class="button-tiny" variant="secondary">
+        <ButtonLabel id="board-menu-l" class="button-tiny-label">MENU</ButtonLabel>
+      </Button>
+    </div>
+    <div id="board-sim" class="tut-sub">Simplified microcontroller board</div>
+    <div id="board-msg" class="prog-instr">Tap each glowing dot</div>
+    <div id="board-play" class="prog-col">
+      <div class="tut-step-row">
+        <Pointer class="step-icon"></Pointer>
+        <div id="board-info" class="step-text">Point + pinch a dot</div>
+      </div>
+      <div class="tut-step-row">
+        <Lightbulb class="step-icon"></Lightbulb>
+        <div id="board-count" class="step-text">Parts seen: 0/6</div>
+      </div>
+      <div class="row-buttons">
+        <Button id="board-next" class="cmd grow" style="display: none">
+          <ButtonIcon><Play></Play></ButtonIcon>
+          <ButtonLabel id="board-next-l" class="cmd-label">NEXT</ButtonLabel>
+        </Button>
+      </div>
+    </div>
+    <div id="board-done" class="prog-col" style="display: none">
+      <div id="board-done-title" class="heading">Level complete!</div>
+      <div id="board-done-body" class="body">You know the board parts.</div>
+      <Button id="menu-button-board-done" class="button-small" variant="secondary">
+        <ButtonLabel id="board-done-menu-l" class="button-small-label">MENU</ButtonLabel>
+      </Button>
+    </div>
+  </div>
+  <div id="code-view" class="view" style="display: none">
+    <div class="prog-head">
+      <div id="code-step" class="stat-label">LEVEL 6  CODE THE BOARD</div>
+      <Button id="menu-button-code" class="button-tiny" variant="secondary">
+        <ButtonLabel id="code-menu-l" class="button-tiny-label">MENU</ButtonLabel>
+      </Button>
+    </div>
+    <div id="code-sim" class="tut-sub">Simplified board simulation</div>
+    <div id="code-play" class="prog-col">
+      <div id="code-pin" class="prog-instr">Tap any pin</div>
+      <div id="code-pin-info" class="code-small">Pick an example, press RUN</div>
+      <div class="row-buttons">
+        <Button id="code-prev" class="cmd" variant="secondary">
+          <ButtonIcon><ChevronLeft></ChevronLeft></ButtonIcon>
+        </Button>
+        <div id="code-ex-name" class="step-text grow" style="text-align: center">Blink</div>
+        <Button id="code-next" class="cmd" variant="secondary">
+          <ButtonIcon><ChevronRight></ChevronRight></ButtonIcon>
+        </Button>
+      </div>
+      <div id="code-listing" class="code-listing">void setup() {}</div>
+      <div class="row-buttons">
+        <Button id="code-run" class="cmd grow">
+          <ButtonIcon><Play></Play></ButtonIcon>
+          <ButtonLabel id="code-run-l" class="cmd-label">RUN</ButtonLabel>
+        </Button>
+        <Button id="code-stop" class="cmd grow" variant="secondary">
+          <ButtonIcon><Square></Square></ButtonIcon>
+          <ButtonLabel id="code-stop-l" class="cmd-label">STOP</ButtonLabel>
+        </Button>
+      </div>
+      <div id="code-status" class="step-text">Ready</div>
+      <div id="code-serial" class="code-serial"> </div>
+      <div id="code-tasks" class="code-small">Tasks</div>
+    </div>
+    <div id="code-done" class="prog-col" style="display: none">
+      <div id="code-done-title" class="heading">Level complete!</div>
+      <div id="code-done-body" class="body">You coded the board!</div>
+      <Button id="code-keep" class="button-small">
+        <ButtonLabel id="code-keep-l" class="button-small-label">KEEP CODING</ButtonLabel>
+      </Button>
+      <Button id="menu-button-code-done" class="button-small" variant="secondary">
+        <ButtonLabel id="code-done-menu-l" class="button-small-label">MENU</ButtonLabel>
       </Button>
     </div>
   </div>

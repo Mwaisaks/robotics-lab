@@ -10,6 +10,8 @@ export const PHASE_PROGRAM = 5;
 export const PHASE_CIRCUIT = 6;
 export const PHASE_BUILD = 7;
 export const PHASE_MICRO = 8;
+export const PHASE_BOARD = 9;
+export const PHASE_CODE = 10;
 /** Level 4 (Microcontroller lab) switch: false shows "4  COMING SOON" in the menu and the button does nothing. */
 export const MICRO_ENABLED = true;
 
@@ -29,8 +31,14 @@ export const NAV = {
   /** Set by MicroSystem: start / clean up Level 4, Microcontroller lab. */
   startMicro: (): void => undefined,
   stopMicro: (): void => undefined,
-  /** Set by GameSystem: open a level (NEXT LEVEL buttons). 4 = Level 3 Part 2, 5 = Level 4 (microcontroller). */
-  startLevel: (_level: 1 | 2 | 3 | 4 | 5): void => undefined,
+  /** Set by BoardSystem: start / clean up Level 5, Meet the board. */
+  startBoard: (): void => undefined,
+  stopBoard: (): void => undefined,
+  /** Set by CodeSystem: start / clean up Level 6, Code the board. */
+  startCode: (): void => undefined,
+  stopCode: (): void => undefined,
+  /** Set by GameSystem: open a level (NEXT LEVEL buttons). 4 = Level 3 Part 2, 5 = Level 4 (microcontroller), 6 = Level 5 (meet the board), 7 = Level 6 (code the board). */
+  startLevel: (_level: 1 | 2 | 3 | 4 | 5 | 6 | 7): void => undefined,
   /** Set by the start screen: browser mode EXIT goes back to it. */
   exitToStart: (): void => undefined,
 };

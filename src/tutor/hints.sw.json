@@ -29,5 +29,17 @@
     "SHORT_CIRCUIT": "Hiyo ni saketi fupi: 5V imeunganishwa moja kwa moja na GND. Umeme lazima upite kwenye kifaa kwanza.",
     "PROGRAM_INCOMPLETE": "Uamuzi unahitaji pande zote mbili. Tumia IF NEAR, kitendo, ELSE, kisha kitendo.",
     "LOGIC_REVERSED": "Angalia kila upande unafanya nini. LED ON iwe chini ya IF NEAR, LED OFF chini ya ELSE."
+  },
+  "board": {
+    "WRONG_PART": "Angalia tena kazi ya sehemu hiyo. Kila sehemu ya bodi ina kazi moja kuu."
+  },
+  "code": {
+    "CODE_SYNTAX": "Angalia mstari ulioonyeshwa. Mistari mingi huishia na ; na kila { inahitaji }.",
+    "CODE_UNDECLARED": "Angalia tahajia. Bodi hujali herufi kubwa: digitalWrite, si digitalwrite.",
+    "CODE_NO_SETUP_LOOP": "Kila programu inahitaji void setup() na void loop(). Setup huendeshwa mara moja, loop milele.",
+    "PIN_NOT_OUTPUT": "Iambie pini kazi yake kwanza: pinMode(pini, OUTPUT) ndani ya setup().",
+    "PIN_NOT_PWM": "Pini zenye alama ~ pekee ndizo hufifia. Tumia 3, 5, 6, 9, 10 au 11.",
+    "PIN_INVALID": "Pini hiyo haipo kwenye bodi. Pini za dijitali ni 0 hadi 13, za analogi A0 hadi A5.",
+    "CODE_RUNTIME": "Programu ilisimama kwenye mstari ulioonyeshwa. Angalia ukubwa wa orodha na namba unazogawanya."
   }
 }
