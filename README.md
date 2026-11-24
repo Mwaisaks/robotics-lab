@@ -51,10 +51,12 @@ Everything after `baseline` is Hackfest work: `git log baseline..main` lists all
 | 3 Light it up | Wire battery, switch, resistor and LED, press POWER | Closed loop, polarity, current limiting | **Simplified circuit model** (rule-based, not an electrical simulation); the screen says so |
 | 3B Build the robot | Snap 2 wheels, 2 motors and a controller board onto a chassis, press GO | Subsystems of a mobile robot | **Simplified demo** drive (no physics) |
 | 4 Microcontroller lab | Wire an LED to D13 and a distance sensor, program IF NEAR / LED ON / ELSE / LED OFF, test with the distance buttons (or a fingertip in the headset) | Inputs, outputs, decisions | **Simplified microcontroller model**: an Uno-style board, not a real board emulator |
+| 5 Meet the board | Tap six glowing parts of a real-looking board to learn each job, then a 6-question quiz: tap the part that does the job | Parts of a microcontroller board | Board model with the logo removed |
+| 6 Code the board | Write real board code (setup/loop, pinMode, digitalWrite/Read, analogRead/Write, delay, Serial) in a browser IDE or pick examples in the headset; tap pins to see their state, turn a knob or press a button; 6 tasks | Pins, outputs, inputs, PWM, serial | **Simplified simulation**: a small C-like interpreter, no electrical limits, simulated time; the screen says so |
 | Advanced | Arm control, inverse kinematics, PID | | Coming soon (shown in the menu) |
 
 - **Headset mode** (Meta Quest, hands only, passthrough) and **browser mode** (mouse or touch) run the same code and the same rules.
-- **Robo** works offline with its 23 built-in hints per language; AI hints need a connection.
+- **Robo** works offline with its 31 built-in hints per language; AI hints need a connection.
 - **Kiswahili** hint text is a draft that still needs a native speaker's review.
 - **Privacy:** students enter a nickname and a class code only; no real names, photos or accounts.
 
@@ -107,8 +109,9 @@ The Gemini and Supabase calls use plain `fetch` (no extra client libraries).
 - **Supabase**: database for class progress.
 - **Vercel**: hosting and serverless functions.
 - **Uno-style board** in Level 4 is a simplified model inspired by the Arduino Uno layout; no brand names are shown in the app.
+- **Board model** in Levels 5 and 6: based on "Arduino Uno" (https://sketchfab.com/3d-models/arduino-uno-775a2bf901a74fd190f175f5f0dcf2d0) by kakaeka (https://sketchfab.com/kakaeka), licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Logo painted over; see `public/models/microcontroller-board.LICENSE.txt`.
 - **Sounds:** original, synthesized by `tools/make_sounds.py` (see `public/audio/LICENSE.md`).
-- 3D models, the lab room and all level scenes are built procedurally in code; no third-party models or textures.
+- All other 3D models, the lab room and all level scenes are built procedurally in code; no other third-party models or textures.
 - AI coding assistants were used by the team during the build; every change went through pull requests, CI and review.
 
 ## Team
