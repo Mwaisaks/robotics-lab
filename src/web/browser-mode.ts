@@ -36,6 +36,8 @@ const EDGE = 0.04; // keep carried parts this far inside the table edge
 const PITCH = (55 * Math.PI) / 180; // camera looks down at the table at this angle
 const VIEW_HALF_WIDTH = 0.56; // metres of table (+ arm) to fit across the screen
 const MIN_DISTANCE = 1.0;
+const FOCUS_PITCH = (62 * Math.PI) / 180; // close-up (WEB.focus) looks down at this angle
+const FOCUS_MARGIN = 0.92; // close-up fills this share of the free screen area
 const PANEL_LOCAL: [number, number, number] = [0, 0.2, -0.38];
 const IDENTITY: [number, number, number, number] = [0, 0, 0, 1];
 
@@ -188,6 +190,63 @@ export class BrowserModeSystem extends createSystem({
     }
   }
 
+  /**
+   * Close-up for a level with its own page UI (WEB.focus): aim straight at the focus area
+   * and move the image centre into the screen area left free by the side/bottom panel
+   * (a view offset, so the board is not skewed). The distance is fitted for the near
+   * edge of the area, which perspective draws bigger than the middle.
+   */
+  private placeFocusCamera(focus: NonNullable<typeof WEB.focus>): void {
+    const cam = this.camera;
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    const w = Math.max(1, Math.round(rect.width));
+    const h = Math.max(1, Math.round(rect.height));
+    const right = Math.min(Math.round(focus.insetRight), w - 120);
+    const bottom = Math.min(Math.round(focus.insetBottom), h - 120);
+    const fullW = w + right;
+    const fullH = h + bottom;
+    const v = cam.view;
+    const stale =
+      !v?.enabled ||
+      v.fullWidth !== fullW ||
+      v.fullHeight !== fullH ||
+      v.offsetX !== right ||
+      v.offsetY !== bottom ||
+      v.width !== w ||
+      v.height !== h ||
+      cam.aspect !== fullW / fullH;
+    // Virtual image fullW x fullH, showing its bottom-right w x h part: its centre lands
+    // in the middle of the free area.
+    if (stale) cam.setViewOffset(fullW, fullH, right, bottom, w, h);
+    const freeHalfW = ((w - right) / 2) * FOCUS_MARGIN;
+    const freeHalfH = ((h - bottom) / 2) * FOCUS_MARGIN;
+    const focal = fullH / 2 / Math.tan((cam.fov * Math.PI) / 180 / 2); // px per metre at 1 m
+    const near = focus.halfDepth * Math.cos(FOCUS_PITCH); // the near edge is this much closer
+    const distance = Math.max(
+      0.35,
+      near + (focus.halfWidth * focal) / freeHalfW,
+      near + (focus.halfDepth * Math.sin(FOCUS_PITCH) * focal) / freeHalfH,
+    );
+    toWorld(focus.x, focus.y, focus.z, this.tmp);
+    this.look.set(this.tmp[0], this.tmp[1], this.tmp[2]);
+    const flat = Math.cos(FOCUS_PITCH) * distance;
+    cam.position.set(
+      this.look.x + Math.sin(LAYOUT.yaw) * flat,
+      this.look.y + Math.sin(FOCUS_PITCH) * distance,
+      this.look.z + Math.cos(LAYOUT.yaw) * flat,
+    );
+    cam.lookAt(this.look);
+  }
+
+  /** Back to the normal full-screen projection (setViewOffset changed the aspect too). */
+  private clearFocusCamera(): void {
+    const cam = this.camera;
+    if (!cam.view?.enabled) return;
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    cam.aspect = Math.max(1, rect.width) / Math.max(1, rect.height);
+    cam.clearViewOffset(); // also updates the projection matrix
+  }
+
   private placeCamera(): void {
     const cam = this.camera;
     const halfV = ((cam.fov * Math.PI) / 180) / 2;
@@ -218,11 +277,19 @@ export class BrowserModeSystem extends createSystem({
       if (WEB.dragged != null) this.release(false);
       if (this.layoutApplied) {
         this.layoutApplied = false;
+        this.clearFocusCamera();
         placeGamePanel(this.world); // back to the headset layout
       }
       return;
     }
     this.layoutApplied = true;
+    if (WEB.focus) {
+      this.placeFocusCamera(WEB.focus);
+      // The page shows this level's UI; park the 3D panel out of sight and out of reach.
+      this.world.getSceneEntity('game-panel')?.object3D?.position.set(0, -50, 0);
+      return;
+    }
+    this.clearFocusCamera();
     this.placeCamera();
     this.placePanel();
 
