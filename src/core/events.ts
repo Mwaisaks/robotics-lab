@@ -4,7 +4,7 @@
  * Pure TypeScript: no three.js, IWSDK, DOM or network imports.
  */
 
-export type ActivityId = 'sort' | 'program' | 'circuit' | 'build' | 'micro' | 'arm';
+export type ActivityId = 'sort' | 'program' | 'circuit' | 'build' | 'micro' | 'board' | 'code' | 'arm';
 export type Mode = 'xr' | 'web';
 export type Stars = 0 | 1 | 2 | 3;
 
@@ -56,6 +56,16 @@ export const MISTAKE = {
   SENSOR_MISWIRED: 'SENSOR_MISWIRED',
   PROGRAM_INCOMPLETE: 'PROGRAM_INCOMPLETE',
   LOGIC_REVERSED: 'LOGIC_REVERSED',
+  // Level 5, Meet the board (docs/activities/board.md)
+  WRONG_PART: 'WRONG_PART',
+  // Level 6, Code the board (docs/activities/code.md)
+  CODE_SYNTAX: 'CODE_SYNTAX',
+  CODE_UNDECLARED: 'CODE_UNDECLARED',
+  CODE_NO_SETUP_LOOP: 'CODE_NO_SETUP_LOOP',
+  PIN_NOT_OUTPUT: 'PIN_NOT_OUTPUT',
+  PIN_NOT_PWM: 'PIN_NOT_PWM',
+  PIN_INVALID: 'PIN_INVALID',
+  CODE_RUNTIME: 'CODE_RUNTIME',
   // P2, Control the arm
   TARGET_UNREACHABLE: 'TARGET_UNREACHABLE',
   JOINT_LIMIT: 'JOINT_LIMIT',
@@ -90,6 +100,16 @@ export const MISTAKE_CODES = {
     MISTAKE.SHORT_CIRCUIT,
     MISTAKE.PROGRAM_INCOMPLETE,
     MISTAKE.LOGIC_REVERSED,
+  ],
+  board: [MISTAKE.WRONG_PART],
+  code: [
+    MISTAKE.CODE_SYNTAX,
+    MISTAKE.CODE_UNDECLARED,
+    MISTAKE.CODE_NO_SETUP_LOOP,
+    MISTAKE.PIN_NOT_OUTPUT,
+    MISTAKE.PIN_NOT_PWM,
+    MISTAKE.PIN_INVALID,
+    MISTAKE.CODE_RUNTIME,
   ],
   arm: [MISTAKE.TARGET_UNREACHABLE, MISTAKE.JOINT_LIMIT],
 } as const satisfies Record<ActivityId, readonly string[]>;

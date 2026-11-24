@@ -33,6 +33,22 @@ Level specs: `program.md` (Level 2). `sort.md` and `circuit.md` to follow.
 | `SWITCH_NOT_IN_LOOP` | Switch missing from the loop (baseline: "Add the switch to the loop") | Add the switch to the loop and turn it on to let the current flow. | Weka swichi kwenye mzunguko na uiwashe ili mkondo upite. |
 | `SWITCH_OFF` | Switch in the loop but open | Add the switch to the loop and turn it on to let the current flow. | Weka swichi kwenye mzunguko na uiwashe ili mkondo upite. |
 
+## Level 5: Meet the board (`board`, simplified board model)
+| Code | When | EN | SW (draft) |
+| --- | --- | --- | --- |
+| `WRONG_PART` | Quiz: tapped a part that doesn't do the named job | Look again at what that part does. Each part on the board has one main job. | Angalia tena kazi ya sehemu hiyo. Kila sehemu ya bodi ina kazi moja kuu. |
+
+## Level 6: Code the board (`code`, simplified board simulator)
+| Code | When | EN | SW (draft) |
+| --- | --- | --- | --- |
+| `CODE_SYNTAX` | RUN: the code can't be read (missing `;`, bracket, unknown word order) | Check the line Robo marked. Most lines end with ; and every { needs a }. | Angalia mstari ulioonyeshwa. Mistari mingi huishia na ; na kila { inahitaji }. |
+| `CODE_UNDECLARED` | RUN: a name or function the board doesn't know (often a spelling or capital letter) | Check the spelling. The board cares about capital letters: digitalWrite, not digitalwrite. | Angalia tahajia. Bodi hujali herufi kubwa: digitalWrite, si digitalwrite. |
+| `CODE_NO_SETUP_LOOP` | RUN: `setup()` or `loop()` is missing | Every program needs void setup() and void loop(). Setup runs once, loop runs forever. | Kila programu inahitaji void setup() na void loop(). Setup huendeshwa mara moja, loop milele. |
+| `PIN_NOT_OUTPUT` | digitalWrite/analogWrite on a pin that was never set to OUTPUT | Tell the pin its job first: pinMode(pin, OUTPUT) in setup(). | Iambie pini kazi yake kwanza: pinMode(pini, OUTPUT) ndani ya setup(). |
+| `PIN_NOT_PWM` | analogWrite on a pin without PWM (only 3, 5, 6, 9, 10, 11) | Only pins marked ~ can fade. Use 3, 5, 6, 9, 10 or 11. | Pini zenye alama ~ pekee ndizo hufifia. Tumia 3, 5, 6, 9, 10 au 11. |
+| `PIN_INVALID` | A pin number that isn't on the board (or analogRead on a digital pin) | That pin isn't on the board. Digital pins are 0 to 13, analog pins A0 to A5. | Pini hiyo haipo kwenye bodi. Pini za dijitali ni 0 hadi 13, za analogi A0 hadi A5. |
+| `CODE_RUNTIME` | The program stopped: array index outside the list, divide by zero, or a function that never stops calling itself | The program stopped on the marked line. Check list sizes and numbers you divide by. | Programu ilisimama kwenye mstari ulioonyeshwa. Angalia ukubwa wa orodha na namba unazogawanya. |
+
 ## Codes beyond the list in AGENTS.md / the role file
 New: `DROPPED_OFF_TABLE`, `WRONG_TURN`, `EMPTY_PROGRAM`, `LED_NOT_IN_LOOP`, `SWITCH_NOT_IN_LOOP`, `SWITCH_OFF`.
 All approved by Phenny (19 Nov) and listed in `src/core/events.ts`.
