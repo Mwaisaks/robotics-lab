@@ -21,4 +21,11 @@ export default defineAssets({
   'game-panel': uikitml('game.uikitml', 'Game Panel'),
   'debug-panel': uikitml('debug.uikitml', 'Debug Panel'),
   'pop-panel': uikitml('pop.uikitml', 'Pop Panel'),
+  // CC-BY-4.0, "Arduino Uno" by kakaeka (Sketchfab); logo painted over. See public/models/*.LICENSE.txt.
+  'microcontroller-board': {
+    url: publicAssetUrl('models/microcontroller-board.glb'),
+    type: AssetType.GLTF,
+    priority: 'lazy',
+    name: 'Microcontroller Board',
+  },
 });
