@@ -30,7 +30,7 @@ describe('builtinHint', () => {
   });
 
   it('falls back to the generic hint for an activity without hints yet', () => {
-    expect(builtinHint('arm', 'JOINT_LIMIT', 'en')).toBe(GENERIC_HINT.en);
+    expect(builtinHint('nope', 'HIT_WALL', 'en')).toBe(GENERIC_HINT.en);
     expect(builtinHint('nope', 'HIT_WALL', 'sw')).toBe(GENERIC_HINT.sw);
   });
 
@@ -48,12 +48,37 @@ describe('builtinHint', () => {
   });
 });
 
-describe('hint files cover the mistake codes', () => {
-  for (const activity of ['sort', 'program', 'circuit'] as const) {
-    for (const code of MISTAKE_CODES[activity]) {
+type Table = Record<string, Record<string, string>>;
+const EN = en as Table;
+const SW = sw as Table;
+
+/** Every (activity, code) pair in a hint table whose text is not a non-empty string. */
+function pairs(table: Table): string[] {
+  return Object.entries(table).flatMap(([activity, codes]) => Object.keys(codes).map((code) => `${activity}/${code}`));
+}
+const has = (o: object, k: string): boolean => Object.prototype.hasOwnProperty.call(o, k);
+function text(table: Table, pair: string): unknown {
+  const [activity, code] = pair.split('/');
+  return has(table, activity) && has(table[activity], code) ? table[activity][code] : undefined;
+}
+const nonEmpty = (v: unknown): boolean => typeof v === 'string' && v.trim() !== '';
+
+describe('hint files: en and sw match', () => {
+  it('every English hint has a non-empty Kiswahili hint', () => {
+    expect(pairs(EN).filter((p) => !nonEmpty(text(SW, p)))).toEqual([]);
+  });
+
+  it('every Kiswahili hint has a non-empty English hint', () => {
+    expect(pairs(SW).filter((p) => !nonEmpty(text(EN, p)))).toEqual([]);
+  });
+});
+
+describe('hint files cover every mistake code in events.ts', () => {
+  for (const [activity, codes] of Object.entries(MISTAKE_CODES)) {
+    for (const code of codes) {
       it(`${activity}/${code} has an en and sw hint`, () => {
-        expect(findBuiltinHint(activity, code, 'en')).toBeTruthy();
-        expect(findBuiltinHint(activity, code, 'sw')).toBeTruthy();
+        expect(nonEmpty(text(EN, `${activity}/${code}`))).toBe(true);
+        expect(nonEmpty(text(SW, `${activity}/${code}`))).toBe(true);
       });
     }
   }

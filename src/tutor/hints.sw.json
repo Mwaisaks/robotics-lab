@@ -29,5 +29,12 @@
     "SHORT_CIRCUIT": "Hiyo ni saketi fupi: 5V imeunganishwa moja kwa moja na GND. Umeme lazima upite kwenye kifaa kwanza.",
     "PROGRAM_INCOMPLETE": "Uamuzi unahitaji pande zote mbili. Tumia IF NEAR, kitendo, ELSE, kisha kitendo.",
     "LOGIC_REVERSED": "Angalia kila upande unafanya nini. LED ON iwe chini ya IF NEAR, LED OFF chini ya ELSE."
+  },
+  "build": {
+    "WRONG_SLOT": "Kifaa hicho kinakaa mahali pengine. Magurudumu pembeni, mota kando yake, na bodi katikati."
+  },
+  "arm": {
+    "TARGET_UNREACHABLE": "Mkono hauwezi kufika hapo. Chagua lengo lililo ndani ya eneo unaloweza kufikia.",
+    "JOINT_LIMIT": "Kiungo hicho hakiwezi kupinda zaidi. Jaribu kusogeza kiungo kingine."
   }
 }
