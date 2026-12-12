@@ -21,7 +21,7 @@ import { logEventsIfDebug, modeOf } from './learning.js';
 import { MicroSystem } from './micro.js';
 import { LabEnvironmentSystem } from './shared3d/environment/lab-environment-system.js';
 import { HINT_PANEL, HintPanelSystem } from './shell/hint-panel.js';
-import { getLang } from './shell/i18n.js';
+import { getLang, initLang } from './shell/i18n.js';
 import { setupStartScreen } from './shell/start-screen.js';
 import { showHintBox } from './tutor/hint-box.js';
 import { startTutor } from './tutor/robo.js';
@@ -29,6 +29,8 @@ import { setPlayer } from './tutor/sync.js';
 import { BrowserModeSystem } from './web/browser-mode.js';
 
 logEventsIfDebug();
+// Language: ?lang=sw|en, else the saved choice, else English. Before any UI is built.
+initLang();
 
 // Robo: built-in hint at once on every mistake, AI hint replaces it if it arrives in time.
 // Headset: in-world panel (src/shell/hint-panel.ts). Browser: Rebecca's DOM hint box.
