@@ -1,7 +1,7 @@
 /**
  * Robo, the tutor hook. Listens to the learning-event bus and, on every mistake:
  * 1. shows the built-in hint at once (offline-safe) and emits hint_shown 'builtin';
- * 2. asks /api/hint in the background; if an AI answer arrives within 6 s and no
+ * 2. asks /api/hint in the background (not in Kiswahili while AI_HINTS_SW is off); if an AI answer arrives within 6 s and no
  *    newer mistake has happened, replaces the text and emits hint_shown 'ai'.
  * Attempts are counted per activity+code (reset when that activity starts again).
  *
@@ -10,7 +10,7 @@
  */
 import { events as appEvents, type ActivityId, type EventBus } from '../core/events.js';
 import { fetchAiHint } from './ai-client.js';
-import { CLIENT_HINT_TIMEOUT_MS } from './ai-hint.js';
+import { AI_HINTS_SW, aiHintsAllowed, CLIENT_HINT_TIMEOUT_MS } from './ai-hint.js';
 import { builtinHint, type HintRequest, type Lang } from './hints.js';
 import { showHintBox } from './hint-box.js';
 
@@ -29,6 +29,8 @@ export interface TutorOptions {
   now?: () => number;
   /** AI answers arriving later than this are ignored (the built-in hint stays). */
   aiTimeoutMs?: number;
+  /** Override AI_HINTS_SW (tests). */
+  aiSw?: boolean;
 }
 
 export interface Tutor {
@@ -45,6 +47,7 @@ export function startTutor({
   fetchHint = (req) => fetchAiHint(req),
   now = Date.now,
   aiTimeoutMs = CLIENT_HINT_TIMEOUT_MS,
+  aiSw = AI_HINTS_SW,
 }: TutorOptions): Tutor {
   const getLang = typeof lang === 'function' ? lang : () => lang;
   const draw: ShowHint = show ?? ((text, source) => showHintBox(text, source, getLang()));
@@ -76,6 +79,7 @@ export function startTutor({
     const l = getLang();
 
     display(e.activity, e.code, builtinHint(e.activity, e.code, l), 'builtin');
+    if (!aiHintsAllowed(l, aiSw)) return; // Kiswahili: reviewed built-in hints only
 
     const started = now();
     const req: HintRequest = { activity: e.activity, code: e.code, attempt, lang: l, ...(e.detail ? { context: e.detail } : {}) };

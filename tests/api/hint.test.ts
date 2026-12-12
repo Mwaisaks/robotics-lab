@@ -117,7 +117,7 @@ describe('POST /api/hint with Gemini (fetch mocked)', () => {
 
   it('all models fail -> built-in hint', async () => {
     const { POST } = await load(() => status(503, 'high demand'));
-    expect(await (await POST(hit('sw'))).json()).toEqual(builtin('sw'));
+    expect(await (await POST(hit())).json()).toEqual(builtin());
     expect(calls.map((c) => c.model)).toEqual(['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.7-flash']);
   });
 
@@ -160,12 +160,18 @@ describe('POST /api/hint with Gemini (fetch mocked)', () => {
     await POST(hit('en', 1));
     expect(await (await POST(hit('en', 1))).json()).toEqual({ text: 'Count the squares.', source: 'ai' });
     expect(calls).toHaveLength(1); // second request served from the cache
-    await POST(hit('sw', 1));
+    await POST(hit('en', 3));
     await POST(hit('en', 2));
-    expect(calls).toHaveLength(3); // other lang / attempt -> new calls
+    expect(calls).toHaveLength(3); // other attempts -> new calls
     await POST(post({ activity: 'program', code: 'HIT_WALL', lang: 'en', attempt: 1, context: 'FORWARD x5' }));
     await POST(post({ activity: 'program', code: 'HIT_WALL', lang: 'en', attempt: 1, context: 'FORWARD x5' }));
     expect(calls).toHaveLength(4); // a new context -> new call; the same context again -> cached
+  });
+
+  it('Kiswahili: reviewed built-in hint, no Gemini call (AI_HINTS_SW off)', async () => {
+    const { POST } = await load(() => ok('Weka blokeu kwanza.'));
+    for (let i = 0; i < 3; i++) expect(await (await POST(hit('sw', 1))).json()).toEqual(builtin('sw'));
+    expect(calls).toHaveLength(0);
   });
 
   it('does not cache built-in fallbacks', async () => {

@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  AI_HINTS_SW,
+  aiHintsAllowed,
+  SW_GUIDE,
   buildUserPrompt,
   cleanHintText,
   createHintCache,
@@ -175,6 +178,35 @@ describe('createHintCache', () => {
     await expect(getHint(req, llm, { cache })).resolves.toEqual({ text: 'Count the squares.', source: 'ai' });
     await expect(getHint(req, undefined, { cache })).resolves.toEqual({ text: 'Count the squares.', source: 'ai' });
     expect(llm).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('Kiswahili AI hints (AI_HINTS_SW)', () => {
+  it('is off: Kiswahili gets the built-in hint, no LLM call, and a cached AI answer is never served', async () => {
+    expect(AI_HINTS_SW).toBe(false);
+    expect(aiHintsAllowed('sw')).toBe(false);
+    expect(aiHintsAllowed('en')).toBe(true);
+    const swReq = { ...req, lang: 'sw' } as const;
+    const cache = createHintCache();
+    cache.set(hintCacheKey(swReq), 'Weka blokeu za kusonga kwanza.'); // an old AI answer
+    const llm = vi.fn(async () => 'AI jibu.');
+    await expect(getHint(swReq, llm, { cache })).resolves.toEqual({ text: builtinHint('program', 'HIT_WALL', 'sw'), source: 'builtin' });
+    expect(llm).not.toHaveBeenCalled();
+  });
+
+  it('can be turned on per call; English is unaffected', async () => {
+    const llm = vi.fn(async () => 'Hesabu miraba kwanza.');
+    await expect(getHint({ ...req, lang: 'sw' }, llm, { aiSw: true })).resolves.toEqual({ text: 'Hesabu miraba kwanza.', source: 'ai' });
+    await expect(getHint(req, llm)).resolves.toMatchObject({ source: 'ai' });
+  });
+
+  it('the Kiswahili prompt has the reviewed hint, standard-Kiswahili rules and the glossary', () => {
+    const user = buildUserPrompt({ ...req, lang: 'sw' });
+    expect(user).toContain(builtinHint('program', 'HIT_WALL', 'sw'));
+    expect(user).toMatch(/Kiswahili sanifu/);
+    for (const term of ['kipande', 'ENDESHA', 'RUDIA', 'kipingamizi', 'saketi', 'mzunguko']) expect(user).toContain(term);
+    expect(SW_GUIDE.every((line) => user.includes(line))).toBe(true);
+    expect(buildUserPrompt(req)).not.toMatch(/Kiswahili sanifu/);
   });
 });
 

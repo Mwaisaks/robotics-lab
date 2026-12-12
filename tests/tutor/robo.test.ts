@@ -105,14 +105,34 @@ describe('startTutor', () => {
     expect(fetchMock.mock.calls[fetchMock.mock.calls.length - 1]![0].attempt).toBe(1);
   });
 
-  it('uses the current language from a getter, and sends it to the AI', () => {
+  it('uses the current language from a getter', () => {
     let lang: 'en' | 'sw' = 'en';
     const { shown, fetchMock, mistake } = setup(async () => null, () => lang);
     mistake();
     lang = 'sw';
     mistake();
     expect(shown[1]).toEqual([builtinHint('program', 'HIT_WALL', 'sw'), 'builtin']);
-    expect(fetchMock.mock.calls[1]![0].lang).toBe('sw');
+    expect(fetchMock).toHaveBeenCalledTimes(1); // English only: no AI request in Kiswahili
+    expect(fetchMock.mock.calls[0]![0].lang).toBe('en');
+  });
+
+  it('Kiswahili with AI_HINTS_SW off: built-in hint only, never an AI hint, no request', async () => {
+    const { shown, fetchMock, mistake, hintEvents } = setup(async () => 'AI jibu.', 'sw');
+    for (const code of ['HIT_WALL', 'EMPTY_PROGRAM', 'HIT_WALL']) mistake(code);
+    await flush();
+    expect(shown.every(([, source]) => source === 'builtin')).toBe(true);
+    expect(shown.map(([text]) => text)).toEqual(['HIT_WALL', 'EMPTY_PROGRAM', 'HIT_WALL'].map((c) => builtinHint('program', c, 'sw')));
+    expect(hintEvents().some((e) => e.type === 'hint_shown' && e.source === 'ai')).toBe(false);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('Kiswahili AI hints come back only when the flag is turned on', async () => {
+    const bus = createEventBus();
+    const shown: [string, HintSource][] = [];
+    startTutor({ lang: 'sw', bus, aiSw: true, show: (t, s) => shown.push([t, s]), fetchHint: async () => 'AI jibu.' });
+    bus.emit({ type: 'mistake', activity: 'program', code: 'HIT_WALL', t: 1 });
+    await flush();
+    expect(shown.map((s) => s[1])).toEqual(['builtin', 'ai']);
   });
 
   it('passes the mistake detail as context', () => {
@@ -162,13 +182,13 @@ describe('startTutor', () => {
     vi.stubGlobal('fetch', fetchSpy);
     const bus = createEventBus();
     const shown: string[] = [];
-    startTutor({ lang: 'sw', bus, show: (t) => shown.push(t) });
+    startTutor({ lang: 'en', bus, show: (t) => shown.push(t) });
     bus.emit({ type: 'mistake', activity: 'circuit', code: 'NO_RESISTOR', t: 1 });
     await flush();
-    expect(shown).toEqual([builtinHint('circuit', 'NO_RESISTOR', 'sw'), 'AI hint.']);
+    expect(shown).toEqual([builtinHint('circuit', 'NO_RESISTOR', 'en'), 'AI hint.']);
     const [url, init] = fetchSpy.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe('/api/hint');
-    expect(JSON.parse(String(init.body))).toEqual({ activity: 'circuit', code: 'NO_RESISTOR', attempt: 1, lang: 'sw' });
+    expect(JSON.parse(String(init.body))).toEqual({ activity: 'circuit', code: 'NO_RESISTOR', attempt: 1, lang: 'en' });
   });
 });
 
