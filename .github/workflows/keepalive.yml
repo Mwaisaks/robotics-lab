@@ -1,0 +1,34 @@
+# Keeps the free Supabase project awake: it pauses after about a week without
+# database traffic, which takes the teacher dashboard and progress sync down.
+# Once a day this reads the DEMO1 class through the app's own public API route
+# (/api/class, which queries Supabase server-side). No secrets needed here.
+name: Supabase keep-alive
+
+on:
+  schedule:
+    - cron: '17 3 * * *' # daily, 06:17 EAT
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Read DEMO1 through /api/class
+        env:
+          URL: https://robotics-lab-two.vercel.app/api/class?code=DEMO1
+        run: |
+          for attempt in 1 2 3; do
+            status=$(curl -sS -o body.json -w '%{http_code}' --max-time 30 "$URL" || echo 000)
+            echo "attempt $attempt: HTTP $status"
+            if [ "$status" = 200 ]; then
+              echo "rows: $(grep -o '"nickname"' body.json | wc -l)"
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "::error::/api/class returned $status. Supabase may be paused: restore it in the Supabase dashboard."
+          head -c 300 body.json || true
+          exit 1
