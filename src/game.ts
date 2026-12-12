@@ -23,6 +23,7 @@ import {
   PHASE_TUTORIAL,
 } from './nav.js';
 import { WEB } from './web/state.js';
+import { getLang, onLangChange, toggleLang } from './shell/i18n.js';
 import { isLevelDone, markLevelDone } from './progress.js';
 import { MISTAKE, type Stars } from './core/events.js';
 import { sortStars } from './core/stars.js';
@@ -93,6 +94,7 @@ export class GameSystem extends createSystem({
   private state!: Entity;
   private ui: Record<string, UIElement | undefined> = {};
   private uiReady = false;
+  private langToggledAt = -Infinity;
   private scored = [false, false, false];
   private order = [0, 1, 2];
   private shownSeconds = -1;
@@ -136,7 +138,7 @@ export class GameSystem extends createSystem({
       'time-value', 'score-value', 'feedback', 'result-score', 'result-detail',
       'star-1', 'star-2', 'star-3',
       'howto-button', 'tutorial-view', 'skip-button',
-      'menu-view', 'level1-button', 'level2-button', 'level3-button', 'build-button', 'level4-button', 'level4-label', 'exit-button-menu',
+      'menu-view', 'level1-button', 'level2-button', 'level3-button', 'build-button', 'level4-button', 'level4-label', 'exit-button-menu', 'lang-button', 'lang-label',
       'menu-button-start', 'menu-button-result', 'menu-button-play', 'next-level-button',
       'program-view', 'circuit-view', 'build-view', 'micro-view', 'tick-1', 'tick-2', 'tick-3', 'tick-3b',
     ]) {
@@ -186,6 +188,13 @@ export class GameSystem extends createSystem({
       'menu-button-result': () => {
         if (this.phase() === PHASE_RESULT) this.toMenu();
       },
+      // Language switch (also on the start screen). Click and pointerdown both fire,
+      // so ignore the second event of the same press.
+      'lang-button': () => {
+        if (this.phase() !== PHASE_MENU || performance.now() - this.langToggledAt < 500) return;
+        this.langToggledAt = performance.now();
+        toggleLang();
+      },
       'exit-button-menu': () => {
         if (this.phase() !== PHASE_MENU) return;
         if (WEB.active) NAV.exitToStart();
@@ -203,6 +212,10 @@ export class GameSystem extends createSystem({
         this.cleanupFuncs.push(() => this.ui[id]?.removeEventListener(type, handler));
       }
     }
+    // The button names the OTHER language, in that language, so a pupil can find theirs.
+    const showLang = () => this.setText('lang-label', getLang() === 'en' ? 'KISWAHILI' : 'ENGLISH');
+    showLang();
+    this.cleanupFuncs.push(onLangChange(showLang));
     this.uiReady = true;
     NAV.toMenu = () => this.toMenu();
     NAV.startLevel = (level) => this.startLevel(level);
