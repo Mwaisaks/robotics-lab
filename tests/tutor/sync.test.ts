@@ -255,3 +255,14 @@ describe('progress rows', () => {
     expect(eventToRow({ type: 'action', activity: 'sort', name: 'x', t: 1 }, { classCode: 'DEMO26', nickname: 'J' })).toBeNull();
   });
 });
+
+describe('send timeout', () => {
+  it('passes an abort signal to fetch so a hung send cannot block the queue', async () => {
+    const { bus, fetchFn } = setup();
+    setPlayer({ nickname: 'Zawadi', classCode: 'DEMO26' });
+    mistake(bus);
+    await flush();
+    expect(fetchFn).toHaveBeenCalled();
+    expect(fetchFn.mock.calls[0][1]?.signal).toBeInstanceOf(AbortSignal);
+  });
+});

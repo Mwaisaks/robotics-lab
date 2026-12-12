@@ -8,13 +8,18 @@
  * Valid rows are inserted into Supabase `events` over REST with plain fetch.
  * SUPABASE_URL (base URL, no /rest/v1) and SUPABASE_ANON_KEY stay on the server.
  *
- * Responses: 200 { inserted, rejected } · 400 bad body · 502/503 Supabase down or not configured
+ * Per-IP rate limit (default 120 requests/min, PROGRESS_RATE_LIMIT): a whole class behind one
+ * school IP still fits, and a 429 is safe because the client keeps its rows and retries.
+ *
+ * Responses: 200 { inserted, rejected } · 400 bad body · 429 too many requests · 502/503 Supabase down or not configured
  * (the client keeps its rows and retries).
  */
+import { createRateLimiter } from '../src/tutor/ai-hint.js';
 import { validateRow } from '../src/tutor/progress-rows.js';
 
 const MAX_ROWS = 50;
 const SUPABASE_TIMEOUT_MS = 8000;
+const allow = createRateLimiter(Number(process.env.PROGRESS_RATE_LIMIT) || 120, 60_000);
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -23,7 +28,12 @@ function json(body: unknown, status = 200): Response {
   });
 }
 
+function clientIp(request: Request): string {
+  return request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || request.headers.get('x-real-ip') || 'unknown';
+}
+
 export async function POST(request: Request): Promise<Response> {
+  if (!allow(clientIp(request))) return json({ error: 'too many requests, wait a minute' }, 429);
   let body: unknown;
   try {
     body = await request.json();

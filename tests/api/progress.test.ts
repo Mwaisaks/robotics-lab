@@ -77,6 +77,18 @@ describe('POST /api/progress', () => {
     err.mockRestore();
   });
 
+  it('rate limits one IP to 120 requests a minute with 429', async () => {
+    const from = (ip: string) =>
+      new Request('http://localhost/api/progress', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-forwarded-for': ip },
+        body: JSON.stringify([row()]),
+      });
+    for (let i = 0; i < 120; i++) expect((await POST(from('10.9.9.9'))).status).toBe(200);
+    expect((await POST(from('10.9.9.9'))).status).toBe(429);
+    expect((await POST(from('10.9.9.10'))).status).toBe(200);
+  });
+
   it('returns 503 when Supabase is not configured', async () => {
     vi.stubEnv('SUPABASE_URL', '');
     expect((await POST(post([row()]))).status).toBe(503);
