@@ -26,6 +26,7 @@ import { playSfx } from './sfx.js';
 import type { ActivityId, MistakeCode } from './core/events.js';
 import { mistakeStars } from './core/stars.js';
 import { learning, modeOf } from './learning.js';
+import { modeText } from './web/mode-text.js';
 import {
   checkWiring,
   LED_A,
@@ -76,15 +77,12 @@ const asCode = (code: MicroCode) => code as unknown as MistakeCode;
 /** TODO(i18n): move to src/shell/i18n.ts (en + sw). Max 5 words each. */
 const TEXT = {
   wire: 'Wire the LED and sensor',
-  pickAnother: 'Point + pinch another pin',
   added: 'Wire added',
   already: 'Already wired',
   tooMany: 'Too many wires. Try UNDO.',
   flipped: 'LED flipped',
   wired: 'Wired! Now program it.',
   program: 'IF NEAR: LED ON, ELSE OFF',
-  programOk: 'Move your hand near it',
-  testFar: 'Now move it away',
   done: 'It works!',
   step: (n: number) => `LEVEL 4  STEP ${n}/3`,
   wiring: {
@@ -287,7 +285,7 @@ export class MicroSystem extends createSystem({
     const panel = this.world.getSceneObject<UIKitMLAsset>('game-panel');
     if (panel == null) return;
     const ids = [
-      'micro-step', 'micro-msg', 'micro-wire', 'micro-prog', 'micro-test', 'micro-done', 'micro-dist',
+      'micro-step', 'micro-msg', 'micro-step-pins', 'micro-wire', 'micro-prog', 'micro-test', 'micro-done', 'micro-dist',
       'micro-undo', 'micro-clear', 'micro-power', 'micro-p-undo', 'micro-p-clear', 'micro-run',
       'menu-button-micro', 'menu-button-micro-done',
       ...BLOCKS.map((b) => `micro-b-${b}`),
@@ -364,6 +362,7 @@ export class MicroSystem extends createSystem({
 
   start(): void {
     this.wireUI();
+    this.ui['micro-step-pins']?.setProperties({ text: modeText('pins') });
     this.build();
     placeGamePanel(this.world);
     this.readyAt = performance.now() + 600;
@@ -454,7 +453,7 @@ export class MicroSystem extends createSystem({
     ledEntity.addComponent(CircuitTap, { id: LED_TAP });
     ledEntity.addComponent(RayInteractable);
     this.entities.push(ledEntity);
-    tilted(labelTexture('LED (pinch to flip)'), 0.12, 0.015, led.position.x, 0.115);
+    tilted(labelTexture(modeText('ledLabel')), 0.12, 0.015, led.position.x, 0.115);
 
     // Distance sensor: a small board standing up, two round "eyes" facing the player.
     add(new Mesh(new BoxGeometry(0.13, 0.05, 0.006), new MeshStandardMaterial({ color: 0x2a6db5, roughness: 0.7 })), SENSOR_X, 0.03, SENSOR_Z);
@@ -548,7 +547,7 @@ export class MicroSystem extends createSystem({
     if (this.selected < 0) {
       this.select(id);
       playSfx('grab');
-      this.setMsg(TEXT.pickAnother);
+      this.setMsg(modeText('anotherPin'));
       return;
     }
     if (this.selected === id) {
@@ -636,7 +635,7 @@ export class MicroSystem extends createSystem({
     this.test = new RunTest();
     this.sliderCm = 40;
     playSfx('correct');
-    this.setMsg(TEXT.programOk);
+    this.setMsg(modeText('microNear'));
     this.showStep(3);
   }
 
@@ -690,7 +689,7 @@ export class MicroSystem extends createSystem({
       this.ledOn = on;
       this.setLedLight(on);
       playSfx(on ? 'grab' : 'wrong');
-      if (on && !this.test.done) this.setMsg(TEXT.testFar);
+      if (on && !this.test.done) this.setMsg(modeText('microFar'));
     }
     if (on && this.halo) {
       (this.halo.material as MeshBasicMaterial).opacity = 0.45 + 0.1 * Math.sin(this.time * 6);

@@ -22,6 +22,7 @@ import { MISTAKE } from './core/events.js';
 import { mistakeStars } from './core/stars.js';
 import { learning, modeOf } from './learning.js';
 import { WEB } from './web/state.js';
+import { modeText } from './web/mode-text.js';
 
 /**
  * Level 3 Part 2, "Build the robot": pinch a loose part and drop it near its
@@ -126,7 +127,7 @@ export class BuildSystem extends createSystem({
     if (this.uiReady) return;
     const panel = this.world.getSceneObject<UIKitMLAsset>('game-panel');
     if (panel == null) return;
-    for (const id of ['build-msg', 'build-edit', 'build-done', 'build-go', 'menu-button-build', 'menu-button-build-done']) {
+    for (const id of ['build-msg', 'build-step-part', 'build-edit', 'build-done', 'build-go', 'menu-button-build', 'menu-button-build-done']) {
       this.ui[id] = panel.getElementById(id) ?? undefined;
     }
     this.bind('build-go', () => this.go());
@@ -146,7 +147,8 @@ export class BuildSystem extends createSystem({
     this.readyAt = performance.now() + 600;
     this.driveT = -1;
     this.finishIn = -1;
-    this.setMsg('Pinch a part');
+    this.setMsg(modeText('buildPart'));
+    this.ui['build-step-part']?.setProperties({ text: modeText('buildPart') });
     this.ui['build-go']?.setProperties({ display: 'none' });
     this.ui['build-edit']?.setProperties({ display: 'flex' });
     this.ui['build-done']?.setProperties({ display: 'none' });

@@ -26,6 +26,7 @@ import { playSfx } from './sfx.js';
 import { MISTAKE, type MistakeCode } from './core/events.js';
 import { mistakeStars } from './core/stars.js';
 import { learning, modeOf } from './learning.js';
+import { modeText } from './web/mode-text.js';
 
 /**
  * Level 3, "Light it up": a simplified circuit model on the mat. Pinch one terminal,
@@ -66,18 +67,21 @@ type UIElement = NonNullable<ReturnType<UIKitMLAsset['getElementById']>>;
 const termGeo = new SphereGeometry(TERM_R, 14, 10);
 const wireMats = WIRE_COLORS.map((color) => new MeshStandardMaterial({ color, roughness: 0.5 }));
 
-function labelTexture(text: string): CanvasTexture {
+/** Label texture `width` px wide (64 tall). The font shrinks if needed so the text never gets cut off. */
+function labelTexture(text: string, width = 256): CanvasTexture {
   const canvas = document.createElement('canvas');
-  canvas.width = 256;
+  canvas.width = width;
   canvas.height = 64;
   const g = canvas.getContext('2d')!;
   g.fillStyle = 'rgba(20,22,28,0.85)';
-  g.fillRect(0, 0, 256, 64);
+  g.fillRect(0, 0, width, 64);
   g.fillStyle = '#ffffff';
-  g.font = 'bold 34px sans-serif';
+  let size = 34;
+  g.font = `bold ${size}px sans-serif`;
+  while (size > 18 && g.measureText(text).width > width - 16) g.font = `bold ${--size}px sans-serif`;
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  g.fillText(text, 128, 34);
+  g.fillText(text, width / 2, 34);
   return new CanvasTexture(canvas);
 }
 
@@ -140,7 +144,7 @@ export class CircuitSystem extends createSystem({
     const panel = this.world.getSceneObject<UIKitMLAsset>('game-panel');
     if (panel == null) return;
     for (const id of [
-      'circ-msg', 'circ-edit', 'circ-done', 'circ-undo', 'circ-clear', 'circ-power',
+      'circ-msg', 'circ-step-pins', 'circ-edit', 'circ-done', 'circ-undo', 'circ-clear', 'circ-power',
       'menu-button-circ', 'menu-button-circ-done', 'circ-next', 'circ-part2',
     ]) {
       this.ui[id] = panel.getElementById(id) ?? undefined;
@@ -150,14 +154,14 @@ export class CircuitSystem extends createSystem({
       this.wires.pop();
       this.rebuildWires();
       learning.action('circuit', 'undo');
-      this.setMsg('Point + pinch the pins');
+      this.setMsg(modeText('pins'));
     });
     this.bind('circ-clear', () => {
       if (this.done) return;
       this.wires.length = 0;
       this.select(-1);
       this.rebuildWires();
-      this.setMsg('Point + pinch the pins');
+      this.setMsg(modeText('pins'));
       learning.action('circuit', 'clear');
     });
     this.bind('circ-power', () => this.power());
@@ -185,7 +189,8 @@ export class CircuitSystem extends createSystem({
     this.glow = 0;
     this.applyLed();
     this.rebuildWires();
-    this.setMsg('Point + pinch the pins');
+    this.setMsg(modeText('pins'));
+    this.ui['circ-step-pins']?.setProperties({ text: modeText('pins') });
     this.ui['circ-edit']?.setProperties({ display: 'flex' });
     this.ui['circ-done']?.setProperties({ display: 'none' });
     learning.start('circuit', 0, modeOf(this.world));
@@ -220,10 +225,11 @@ export class CircuitSystem extends createSystem({
       root.add(mesh);
       return mesh;
     };
-    const label = (text: string, x: number, z: number) => {
+    // Labels keep the 4:1 look; a wider label gets a wider canvas (same text height).
+    const label = (text: string, x: number, z: number, w = 0.09) => {
       const plane = new Mesh(
-        new PlaneGeometry(0.09, 0.0225),
-        new MeshBasicMaterial({ map: labelTexture(text), transparent: true }),
+        new PlaneGeometry(w, 0.0225),
+        new MeshBasicMaterial({ map: labelTexture(text, Math.round((256 * w) / 0.09)), transparent: true }),
       );
       plane.rotation.x = -1.0; // tilted up toward the seated player
       add(plane, x, 0.012, z);
@@ -278,7 +284,7 @@ export class CircuitSystem extends createSystem({
     ledEntity.addComponent(CircuitTap, { id: LED_TAP });
     ledEntity.addComponent(RayInteractable);
     this.entities.push(ledEntity);
-    label('LED (pinch to flip)', 0.25, 0.115);
+    label(modeText('ledLabel'), 0.25, 0.115, 0.15);
 
     // Controller board: on the bench for later labs, not part of this circuit.
     add(new Mesh(new BoxGeometry(0.13, 0.008, 0.07), mat(0x1f7a4d)), 0.0, 0.004, 0.11);
@@ -362,12 +368,12 @@ export class CircuitSystem extends createSystem({
     if (this.selected < 0) {
       this.select(id);
       playSfx('grab');
-      this.setMsg('Point + pinch another pin');
+      this.setMsg(modeText('anotherPin'));
       return;
     }
     if (this.selected === id) {
       this.select(-1);
-      this.setMsg('Point + pinch the pins');
+      this.setMsg(modeText('pins'));
       return;
     }
     const a = Math.min(this.selected, id);

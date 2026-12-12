@@ -377,7 +377,7 @@
   <div id="start-view" class="view" style="display: none">
     <div class="eyebrow">ROBOT ARM LAB</div>
     <div class="heading">Sort the parts</div>
-    <div class="body">Pinch a part. Drop it on its color.</div>
+    <div id="start-body" class="body">Pinch a part. Drop it on its color.</div>
     <Button id="start-button" class="button">
       <ButtonLabel class="button-label">START</ButtonLabel>
     </Button>
@@ -392,17 +392,17 @@
     <div class="eyebrow">HOW TO PLAY</div>
     <div class="tut-step-row">
       <Hand class="tut-icon"></Hand>
-      <div class="tut-text">Hold up your hands</div>
+      <div id="tut-hands" class="tut-text">Hold up your hands</div>
     </div>
     <div class="tut-step-row">
       <Grab class="tut-icon"></Grab>
-      <div class="tut-text">Touch a part, then pinch</div>
+      <div id="tut-grab" class="tut-text">Touch a part, then pinch</div>
     </div>
     <div class="tut-step-row">
       <Target class="tut-icon"></Target>
       <div class="tut-text">Drop it on its colour</div>
     </div>
-    <div class="tut-sub">Point, then pinch to press</div>
+    <div id="tut-press" class="tut-sub">Point, then pinch to press</div>
     <Button id="skip-button" class="button">
       <ButtonLabel class="button-label">PLAY</ButtonLabel>
     </Button>
@@ -586,7 +586,7 @@
       <div class="tut-sub">A simplified circuit model</div>
       <div class="tut-step-row">
         <Pointer class="step-icon"></Pointer>
-        <div class="step-text">Point + pinch the pins</div>
+        <div id="circ-step-pins" class="step-text">Point + pinch the pins</div>
       </div>
       <div class="tut-step-row">
         <Lightbulb class="step-icon"></Lightbulb>
@@ -636,7 +636,7 @@
       <div class="tut-sub">Build the robot (simplified demo)</div>
       <div class="tut-step-row">
         <Grab class="step-icon"></Grab>
-        <div class="step-text">Pinch a part</div>
+        <div id="build-step-part" class="step-text">Pinch a part</div>
       </div>
       <div class="tut-step-row">
         <Target class="step-icon"></Target>
@@ -671,7 +671,7 @@
     <div id="micro-wire" class="prog-col">
       <div class="tut-step-row">
         <Pointer class="step-icon"></Pointer>
-        <div class="step-text">Point + pinch the pins</div>
+        <div id="micro-step-pins" class="step-text">Point + pinch the pins</div>
       </div>
       <div class="tut-step-row">
         <Lightbulb class="step-icon"></Lightbulb>

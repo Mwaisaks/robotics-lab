@@ -24,6 +24,7 @@ import {
 } from './nav.js';
 import { WEB } from './web/state.js';
 import { getLang, onLangChange, toggleLang } from './shell/i18n.js';
+import { modeText } from './web/mode-text.js';
 import { isLevelDone, markLevelDone } from './progress.js';
 import { MISTAKE, type Stars } from './core/events.js';
 import { sortStars } from './core/stars.js';
@@ -139,6 +140,7 @@ export class GameSystem extends createSystem({
       'star-1', 'star-2', 'star-3',
       'howto-button', 'tutorial-view', 'skip-button',
       'menu-view', 'level1-button', 'level2-button', 'level3-button', 'build-button', 'level4-button', 'level4-label', 'exit-button-menu', 'lang-button', 'lang-label',
+      'start-body', 'tut-hands', 'tut-grab', 'tut-press',
       'menu-button-start', 'menu-button-result', 'menu-button-play', 'next-level-button',
       'program-view', 'circuit-view', 'build-view', 'micro-view', 'tick-1', 'tick-2', 'tick-3', 'tick-3b',
     ]) {
@@ -287,6 +289,11 @@ export class GameSystem extends createSystem({
   }
 
   private showView(phase: number): void {
+    // Hands or mouse/touch wording; the mode can change between visits to the start screen.
+    this.setText('start-body', modeText('sortStart'));
+    this.setText('tut-hands', modeText('tutHands'));
+    this.setText('tut-grab', modeText('tutGrab'));
+    this.setText('tut-press', modeText('tutPress'));
     this.ui['start-view']?.setProperties({ display: phase === PHASE_START ? 'flex' : 'none' });
     this.ui['play-view']?.setProperties({ display: phase === PHASE_PLAYING ? 'flex' : 'none' });
     this.ui['result-view']?.setProperties({ display: phase === PHASE_RESULT ? 'flex' : 'none' });
@@ -337,7 +344,7 @@ export class GameSystem extends createSystem({
     this.startHint();
     this.setText('time-value', String(ROUND_SECONDS));
     this.setText('score-value', '0');
-    this.setText('feedback', 'Pinch the glowing part!');
+    this.setText('feedback', modeText('sortFeedback'));
     this.showView(PHASE_PLAYING);
     learning.start('sort', 0, modeOf(this.world));
   }
