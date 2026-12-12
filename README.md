@@ -6,6 +6,7 @@ MksU Hackfest 2026, Education track. Team: Phenny Mwaisaka (lead), Joshua Mumo, 
 
 - **Live app:** https://robotics-lab-two.vercel.app (add `?debug=1` to show FPS and log learning events)
 - **Teacher dashboard:** https://robotics-lab-two.vercel.app/dashboard/ (try class code `DEMO1`)
+- **Kiswahili:** https://robotics-lab-two.vercel.app/?lang=sw (or tap Kiswahili on the start screen or in the level menu)
 - **Fallback (static, no AI or sync):** https://mwaisaks.github.io/robotics-lab/
 
 ## Prior work
@@ -42,6 +43,26 @@ Everything after `baseline` is Hackfest work: `git log baseline..main` lists all
 - CI (typecheck, unit tests, build, API and dashboard typecheck), Vercel deploy with preview links per pull request, GitHub Pages fallback. (#25, #41)
 - Team workflow: agent rules, coordination protocol, PR template, CODEOWNERS, line-ending rules. (#8, #20)
 
+## Built during the Silicon Valley Buildathon (Dec 2026)
+
+Everything after the Hackfest tags was built on 12 Dec 2026 for the Silicon Valley Buildathon, through these pull requests (tags `buildathon-sv`, then `buildathon-sv-2` on the final merge):
+
+- **#45 Hint parity test:** every mistake code in `src/core/events.ts` must have an English and a Kiswahili hint, and every hint must exist in both languages. It found 3 missing hints (Build the robot's WRONG_SLOT and two arm codes); all added.
+- **#46 Sync hardening:** progress uploads give up after 10 s and keep their rows for the next try; `/api/progress` allows 120 requests per minute per IP, then answers 429 (no rows lost).
+- **#47 Language switch:** English / Kiswahili buttons on the start screen, a language button in the 3D level menu (headset and browser) and `?lang=sw`; the choice is remembered on the device. Robo's hints and the start screen follow it.
+- **#48 Keep-alive:** a daily GitHub Actions workflow reads the demo class through the public `/api/class` route so the free Supabase project does not pause; it turns red if the database is down.
+- **#49 Browser wording:** browser players see mouse and touch instructions ("Tap two pins to wire", "Drag a part"); the headset keeps the hand wording. The Level 3 LED label now fits.
+- **#50 Kiswahili hints:** in Kiswahili Robo shows only the reviewed built-in hints until AI Kiswahili passes a native-speaker review (`AI_HINTS_SW = false`, enforced in the browser and on the server, no cached Kiswahili AI answers served). The Kiswahili AI prompt now has standard-Kiswahili rules and a glossary for when it is turned on.
+
+**How testing shaped the build**
+- A unit test found 3 mistake codes with no hint, so Robo gave a generic answer; now all 24 codes have hints in both languages (26 per language: two codes appear in two levels). (#45)
+- The live check found the Kiswahili hints could not be reached (no switch); now there is a switch on the start screen, in the menu and in the URL. (#47)
+- Screenshots showed headset instructions in browser mode and a cut-off LED label; now each mode has its own wording, and a test blocks hand words in browser text. (#49)
+- The live check found the teacher dashboard down because the free database had paused; now a daily read keeps it awake and alerts us. (#48)
+- The live check found an AI Kiswahili hint with a non-word ("blokeu"); now Kiswahili shows only reviewed hints, with a test that it never shows an AI hint. (#50)
+- Reviewing the sync code found a stuck upload could block syncing and `/api/progress` had no limit; now there is a 10 s timeout and a 429 limit. (#46)
+- We suspected the first tap on the 3D menu was dropped; touch emulation showed 6 of 6 first taps registered (with a negative control), so no change was needed.
+
 ## Features and honest notes
 
 | Level | What the student does | Robotics idea | Notes |
@@ -54,13 +75,14 @@ Everything after `baseline` is Hackfest work: `git log baseline..main` lists all
 | Advanced | Arm control, inverse kinematics, PID | | Coming soon (shown in the menu) |
 
 - **Headset mode** (Meta Quest, hands only, passthrough) and **browser mode** (mouse or touch) run the same code and the same rules.
-- **Robo** works offline with its 23 built-in hints per language; AI hints need a connection.
-- **Kiswahili** hint text is a draft that still needs a native speaker's review.
+- **Robo** works offline with its built-in hints (all 24 mistake codes, English and Kiswahili); AI hints need a connection and are English only for now.
+- **Kiswahili**: Robo shows only the built-in Kiswahili hints (AI Kiswahili is off until a native-speaker review). The 3D level panels are still English.
 - **Privacy:** students enter a nickname and a class code only; no real names, photos or accounts.
 
 ### Known limits
 
 - Headset: in Levels 3 and 4, wire by pointing at a pin and pinching (direct touch on the small pins is not supported yet).
+- The teacher dashboard and progress sync depend on a free Supabase project (kept awake by the daily keep-alive workflow).
 
 ## Run it locally
 
@@ -75,7 +97,7 @@ npm run dev          # managed dev server + browser (IWSDK CLI)
 
 - Checks: `npm run typecheck && npm test && npm run build` (also `npx tsc --noEmit -p api` and `npx tsc --noEmit -p dashboard`).
 - Production build: `npm run build`, then `npx vite preview` (app at `/`, dashboard at `/dashboard/`).
-- AI hints and sync run as Vercel functions in `api/`. They need these environment variables (server-side only, never in the browser): `LLM_API_KEY` (Gemini API), `SUPABASE_URL`, `SUPABASE_ANON_KEY`; optional `HINT_MODELS`, `HINT_RATE_LIMIT`, `CLASS_RATE_LIMIT`. See `.env.example` and `docs/data.md` (database schema). Without them the app still runs with built-in hints and no sync.
+- AI hints and sync run as Vercel functions in `api/`. They need these environment variables (server-side only, never in the browser): `LLM_API_KEY` (Gemini API), `SUPABASE_URL`, `SUPABASE_ANON_KEY`; optional `HINT_MODELS`, `HINT_RATE_LIMIT`, `CLASS_RATE_LIMIT`, `PROGRESS_RATE_LIMIT`. See `.env.example` and `docs/data.md` (database schema). Without them the app still runs with built-in hints and no sync.
 - Vercel settings: framework Vite, Node 22.x, build `npm run build`, output `dist`, env var `npm_config_onnxruntime_node_install_cuda=skip`.
 
 ## How to play

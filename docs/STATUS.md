@@ -5,7 +5,7 @@ Next: 12:30am Rebecca's PRs merged + Robo live + tag demo-1 · 1:15am lab room m
 
 | Who | Working on (branch) | Done | Blocked by | Updated |
 |---|---|---|---|---|
-| Phenny | feat/shell-menu-levels (#35); Robo wiring after #22/#28; lab room agent (feat/lab-environment) | Repo, CI, Vercel live (robotics-lab-two.vercel.app), events, browser mode all levels, class-code screen, headset hint panel | Rebecca #22/#28 update-branch | 19 Nov 11:50pm |
+| Phenny | Buildathon: README (this PR) | Buildathon #45-#50: hint parity test, sync timeout + rate limit, EN/SW switch, keep-alive, browser wording, Kiswahili built-in only | Supabase restore (Rebecca) for dashboard check + tag buildathon-sv-2 | 12 Dec 7:30am |
 | Joshua | | | | |
 | Rebecca | feat/tutor-robo (pushed, PR next) | Supabase schema; built-in hints; /api/hint on Gemini (model chain, 3 s, cache); Robo hook + browser hint box | Phenny: one line in src/index.ts to start Robo; Vercel LLM_API_KEY | 19 Nov 8:15pm |
 
