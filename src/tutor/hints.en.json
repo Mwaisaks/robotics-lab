@@ -29,5 +29,12 @@
     "SHORT_CIRCUIT": "That's a short circuit: 5V joined straight to GND. Power must go through a part first.",
     "PROGRAM_INCOMPLETE": "A decision needs both branches. Use IF NEAR, an action, ELSE, then an action.",
     "LOGIC_REVERSED": "Check what each branch does. LED ON belongs under IF NEAR, LED OFF under ELSE."
+  },
+  "build": {
+    "WRONG_SLOT": "That part belongs in another spot. Wheels go on the sides, motors next to them, the board in the middle."
+  },
+  "arm": {
+    "TARGET_UNREACHABLE": "The arm can't reach that point. Pick a target inside its workspace.",
+    "JOINT_LIMIT": "That joint can't bend any further. Try moving a different joint."
   }
 }
