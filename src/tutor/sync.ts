@@ -13,6 +13,8 @@ export const QUEUE_KEY = 'robotics-lab.sync-queue.v1';
 export const MAX_QUEUE = 500;
 export const BATCH_SIZE = 25;
 export const FLUSH_INTERVAL_MS = 20_000;
+/** A send that hangs longer than this is dropped; the rows stay queued for the next try. */
+export const SEND_TIMEOUT_MS = 10_000;
 
 /** The bit of Storage we use, so tests can pass a fake. */
 export interface KeyValueStore {
@@ -137,6 +139,8 @@ export function startSync({
           method: 'POST',
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ rows: batch.map((q) => q.row) }),
+          // Older browsers lack AbortSignal.timeout: send without a timeout there.
+          signal: typeof AbortSignal !== 'undefined' && 'timeout' in AbortSignal ? AbortSignal.timeout(SEND_TIMEOUT_MS) : undefined,
         });
         ok = res.ok;
       } catch {
