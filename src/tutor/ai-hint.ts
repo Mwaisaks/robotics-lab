@@ -10,6 +10,19 @@ import { builtinHint, findBuiltinHint, type HintRequest, type HintResponse, type
 export const SERVER_HINT_BUDGET_MS = 5500;
 /** Browser (ai-client.ts, startTutor): how long to wait for /api/hint. A bit longer than the server budget. */
 export const CLIENT_HINT_TIMEOUT_MS = 6000;
+/**
+ * AI hints in Kiswahili. OFF until AI Kiswahili passes a native-speaker review:
+ * in Kiswahili Robo shows only the reviewed built-in hints. One flag for both
+ * sides: the browser does not ask (robo.ts) and the server does not answer or
+ * cache (getHint). English AI hints are not affected.
+ */
+export const AI_HINTS_SW = false;
+
+/** May an AI hint be shown in this language? */
+export function aiHintsAllowed(lang: Lang, aiSw: boolean = AI_HINTS_SW): boolean {
+  return lang !== 'sw' || aiSw;
+}
+
 const MAX_CONTEXT_CHARS = 120;
 const MAX_HINT_CHARS = 240;
 
@@ -73,6 +86,18 @@ export const SYSTEM_PROMPT = [
   'Reply with the hint text only.',
 ].join('\n');
 
+/**
+ * Extra rules for Kiswahili answers (used once AI_HINTS_SW is turned on).
+ * TODO(Phenny): review the glossary and the rules.
+ */
+export const SW_GUIDE = [
+  'Kiswahili rules: use simple standard Kiswahili (Kiswahili sanifu) that a 12-year-old in Kenya understands.',
+  'Spell every word correctly. No Sheng, no English words made to look Kiswahili, no invented words.',
+  'The app buttons show English labels: name a button as the Kiswahili word with the label in brackets, e.g. ENDESHA (RUN).',
+  'Glossary: block = kipande (or bloku); RUN = ENDESHA; REPEAT = RUDIA; FORWARD = MBELE; BACK = NYUMA; LEFT = KUSHOTO; RIGHT = KULIA;',
+  'resistor = kipingamizi; circuit = saketi (or mzunguko); battery = betri; switch = swichi; wire = waya; pin = pini; sensor = kihisi; short circuit = saketi fupi.',
+];
+
 /** The user message for the LLM. Contains no nickname or class code. */
 export function buildUserPrompt(req: HintRequest): string {
   const lines = [
@@ -83,6 +108,11 @@ export function buildUserPrompt(req: HintRequest): string {
   ];
   const known = findBuiltinHint(req.activity, req.code, 'en');
   if (known) lines.push(`Teacher's hint for this mistake (say it differently): ${known}`);
+  if (req.lang === 'sw') {
+    const knownSw = findBuiltinHint(req.activity, req.code, 'sw');
+    if (knownSw) lines.push(`Reviewed Kiswahili hint (follow its words and style): ${knownSw}`);
+    lines.push(...SW_GUIDE);
+  }
   if (req.context) lines.push(`Game state: ${req.context}`);
   return lines.join('\n');
 }
@@ -137,6 +167,8 @@ export interface GetHintOptions {
   timeoutMs?: number;
   /** Cached AI answers are returned instantly, even without an LLM call. */
   cache?: HintCache;
+  /** Override AI_HINTS_SW (tests). */
+  aiSw?: boolean;
 }
 
 /**
@@ -146,8 +178,10 @@ export interface GetHintOptions {
 export async function getHint(
   req: HintRequest,
   callLlm: LlmCall | undefined,
-  { timeoutMs = SERVER_HINT_BUDGET_MS, cache }: GetHintOptions = {},
+  { timeoutMs = SERVER_HINT_BUDGET_MS, cache, aiSw = AI_HINTS_SW }: GetHintOptions = {},
 ): Promise<HintResponse> {
+  // Kiswahili with AI off: the reviewed built-in hint, no LLM call and no cache read or write.
+  if (!aiHintsAllowed(req.lang, aiSw)) return { text: builtinHint(req.activity, req.code, req.lang), source: 'builtin' };
   const key = hintCacheKey(req);
   const cached = cache?.get(key);
   if (cached) return { text: cached, source: 'ai' };
