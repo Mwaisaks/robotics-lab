@@ -1,7 +1,7 @@
 import { VisibilityState, type World } from '@iwsdk/core';
 import { NAV } from '../nav.js';
 import { WEB } from '../web/state.js';
-import { t } from './i18n.js';
+import { getLang, onLangChange, setLang, t, type Lang } from './i18n.js';
 import { cleanPlayer, loadChoice, saveChoice, type Player, type SavedChoice } from './player.js';
 
 /**
@@ -9,6 +9,7 @@ import { cleanPlayer, loadChoice, saveChoice, type Player, type SavedChoice } fr
  * or "Play as guest" (no sync); remembered locally. Step 2: PLAY IN BROWSER
  * (mouse/touch) and ENTER VR (only when the browser supports an immersive AR
  * session, which this app uses). Plain DOM over the canvas: big and readable on phones.
+ * English / Kiswahili switch at the top (remembered, see i18n.ts); all text follows it.
  */
 const CSS = `
 #start-screen { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column;
@@ -33,6 +34,10 @@ const CSS = `
   font-size: clamp(16px, 4vw, 20px); font-weight: 600; text-decoration: underline; letter-spacing: 0; }
 #start-screen #join-error { color: #ff8a8d; min-height: 1.2em; margin: 0; }
 #player-line { margin: 0; color: #c9ccd3; font-size: clamp(16px, 4vw, 20px); }
+#lang-switch { display: flex; gap: 8px; }
+#start-screen #lang-switch button { width: auto; min-height: 48px; padding: 0 20px; border-radius: 24px;
+  font-size: clamp(16px, 4vw, 20px); letter-spacing: 0; background: transparent; color: #fafaf7; border: 2px solid #5a5d66; }
+#start-screen #lang-switch button[aria-pressed="true"] { background: #fafaf7; color: #1c1d20; border-color: #fafaf7; }
 `;
 
 export interface StartScreenOptions {
@@ -78,6 +83,19 @@ export function setupStartScreen(world: World, options: StartScreenOptions = {})
 
   const root = document.createElement('div');
   root.id = 'start-screen';
+  // Language names stay in their own language so a pupil can always find theirs.
+  const langSwitch = document.createElement('div');
+  langSwitch.id = 'lang-switch';
+  langSwitch.setAttribute('role', 'group');
+  const langButtons: [Lang, HTMLButtonElement][] = [
+    ['en', button('lang-en', 'English')],
+    ['sw', button('lang-sw', 'Kiswahili')],
+  ];
+  for (const [code, b] of langButtons) {
+    b.lang = code;
+    b.addEventListener('click', () => setLang(code));
+    langSwitch.append(b);
+  }
   const title = document.createElement('h1');
   title.textContent = t('start.title');
   const subtitle = document.createElement('p');
@@ -119,12 +137,37 @@ export function setupStartScreen(world: World, options: StartScreenOptions = {})
   const changeButton = button('join-change', t('join.change'), 'link');
   play.append(browserButton, vrButton, playerLine, changeButton);
 
-  root.append(title, subtitle, join, play);
+  root.append(langSwitch, title, subtitle, join, play);
   document.body.appendChild(root);
 
+  let current: SavedChoice | null = null;
+  const playerText = (choice: SavedChoice) =>
+    'player' in choice ? `${choice.player.classCode} · ${choice.player.nickname}` : t('join.asGuest');
+  /** (Re)write every string in the current language. */
+  const applyText = () => {
+    document.documentElement.lang = getLang();
+    langSwitch.setAttribute('aria-label', t('lang.label'));
+    for (const [code, b] of langButtons) b.setAttribute('aria-pressed', String(code === getLang()));
+    title.textContent = t('start.title');
+    subtitle.textContent = t('start.subtitle');
+    browserButton.textContent = t('start.browser');
+    vrButton.textContent = t('start.vr');
+    joinTitle.textContent = t('join.title');
+    classLabel.firstChild!.textContent = t('join.class');
+    nickLabel.firstChild!.textContent = t('join.nickname');
+    privacy.textContent = t('join.privacy');
+    if (error.textContent) error.textContent = t('join.invalid');
+    joinStart.textContent = t('join.start');
+    guestButton.textContent = t('join.guest');
+    changeButton.textContent = t('join.change');
+    if (current) playerLine.textContent = playerText(current);
+  };
+  applyText();
+  onLangChange(applyText);
+
   const showPlay = (choice: SavedChoice) => {
-    playerLine.textContent =
-      'player' in choice ? `${choice.player.classCode} · ${choice.player.nickname}` : t('join.asGuest');
+    current = choice;
+    playerLine.textContent = playerText(choice);
     join.hidden = true;
     play.hidden = false;
   };

@@ -365,9 +365,14 @@
     </Button>
     <div class="group">ADVANCED</div>
     <div id="advanced-soon" class="soon">Coming soon: arm control, IK, PID</div>
-    <Button id="exit-button-menu" class="button-small" variant="secondary">
-      <ButtonLabel class="button-small-label">EXIT</ButtonLabel>
-    </Button>
+    <div class="row-buttons">
+      <Button id="lang-button" class="button-small grow">
+        <ButtonLabel id="lang-label" class="button-small-label">KISWAHILI</ButtonLabel>
+      </Button>
+      <Button id="exit-button-menu" class="button-small grow" variant="secondary">
+        <ButtonLabel class="button-small-label">EXIT</ButtonLabel>
+      </Button>
+    </div>
   </div>
   <div id="start-view" class="view" style="display: none">
     <div class="eyebrow">ROBOT ARM LAB</div>
