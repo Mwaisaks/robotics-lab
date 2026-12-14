@@ -24,6 +24,7 @@ import { HINT_PANEL, HintPanelSystem } from './shell/hint-panel.js';
 import { getLang, initLang } from './shell/i18n.js';
 import { setupStartScreen } from './shell/start-screen.js';
 import { showHintBox } from './tutor/hint-box.js';
+import { conceptName, conceptOf } from './core/concepts.js';
 import { startTutor } from './tutor/robo.js';
 import { setPlayer } from './tutor/sync.js';
 import { BrowserModeSystem } from './web/browser-mode.js';
@@ -40,9 +41,13 @@ const AI_HINTS = true;
 startTutor({
   lang: getLang,
   ...(AI_HINTS ? {} : { fetchHint: async () => null }),
-  show: (text, source) => {
+  show: (text, source, about) => {
     if (app != null && modeOf(app) === 'xr') HINT_PANEL.show(text, source);
-    else showHintBox(text, source, getLang());
+    else {
+      // Name the concept behind the mistake on the card (src/core/concepts.ts).
+      const concept = about ? conceptOf(about.activity, about.code) : undefined;
+      showHintBox(text, source, getLang(), concept ? conceptName(concept, getLang()) : undefined);
+    }
   },
 });
 

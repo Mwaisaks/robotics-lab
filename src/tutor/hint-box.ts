@@ -9,14 +9,21 @@ import type { Lang } from './hints.js';
 export const HINT_BOX_AUTO_HIDE_MS = 8000;
 
 // TODO(Phenny): move to src/shell/i18n.ts once it exists.
-const STRINGS: Record<Lang, { close: string; robo: string }> = {
-  en: { close: 'Close hint', robo: 'Robo' },
-  sw: { close: 'Funga dokezo', robo: 'Robo' },
+const STRINGS: Record<Lang, { close: string; robo: string; concept: string }> = {
+  en: { close: 'Close hint', robo: 'Robo', concept: 'Concept' },
+  sw: { close: 'Funga dokezo', robo: 'Robo', concept: 'Dhana' },
 };
+
+/** "Concept: polarity" (first letter lower-cased so it reads as a phrase). */
+export function conceptLine(name: string, lang: Lang): string {
+  const s = STRINGS[lang] ?? STRINGS.en;
+  return `${s.concept}: ${name.charAt(0).toLowerCase()}${name.slice(1)}`;
+}
 
 let box: HTMLDivElement | undefined;
 let label: HTMLSpanElement | undefined;
 let textEl: HTMLParagraphElement | undefined;
+let conceptEl: HTMLSpanElement | undefined;
 let closeBtn: HTMLButtonElement | undefined;
 let hideTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -56,6 +63,19 @@ function ensureBox(): HTMLDivElement {
   Object.assign(label.style, { display: 'block', fontSize: '0.7em', fontWeight: '800', color: '#8A5A00', marginBottom: '4px' });
   textEl = document.createElement('p');
   textEl.style.margin = '0';
+  // Small concept tag under the hint: what this mistake is really about.
+  conceptEl = document.createElement('span');
+  conceptEl.className = 'robo-concept';
+  Object.assign(conceptEl.style, {
+    display: 'none',
+    marginTop: '8px',
+    padding: '2px 10px',
+    borderRadius: '999px',
+    background: '#F2E2B0',
+    color: '#5C3D00',
+    fontSize: '0.62em',
+    fontWeight: '700',
+  } satisfies Partial<CSSStyleDeclaration>);
 
   closeBtn = document.createElement('button');
   closeBtn.type = 'button';
@@ -75,7 +95,7 @@ function ensureBox(): HTMLDivElement {
     touchAction: 'manipulation',
   } satisfies Partial<CSSStyleDeclaration>);
 
-  box.append(label, textEl, closeBtn);
+  box.append(label, textEl, conceptEl, closeBtn);
   // Click fires for mouse and touch taps. Keep pointer events off the 3D canvas behind.
   box.addEventListener('click', (ev) => {
     ev.stopPropagation();
@@ -88,13 +108,15 @@ function ensureBox(): HTMLDivElement {
   return box;
 }
 
-/** Show (or replace) the hint. Restarts the 8 s auto-hide. No-op without a DOM. */
-export function showHintBox(text: string, source: 'builtin' | 'ai', lang: Lang): void {
+/** Show (or replace) the hint, with its concept name if known. Restarts the 8 s auto-hide. No-op without a DOM. */
+export function showHintBox(text: string, source: 'builtin' | 'ai', lang: Lang, concept?: string): void {
   if (typeof document === 'undefined' || !document.body) return;
   const el = ensureBox();
   const s = STRINGS[lang] ?? STRINGS.en;
   label!.textContent = s.robo;
   textEl!.textContent = text;
+  conceptEl!.textContent = concept ? conceptLine(concept, lang) : '';
+  conceptEl!.style.display = concept ? 'inline-block' : 'none';
   closeBtn!.setAttribute('aria-label', s.close);
   el.lang = lang;
   el.dataset.source = source;
