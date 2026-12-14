@@ -30,6 +30,13 @@ describe('POST /api/progress', () => {
     vi.unstubAllGlobals();
   });
 
+  it('stores "test01" and "TEST01" as the same class code (F7)', async () => {
+    await POST(post({ rows: [row({ class_code: 'test01' }), row({ class_code: ' TEST01 ' }), row({ class_code: 'Test01' })] }));
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    const sent = JSON.parse(String(init.body)) as { class_code: string }[];
+    expect(sent.map((r) => r.class_code)).toEqual(['TEST01', 'TEST01', 'TEST01']);
+  });
+
   it('inserts valid rows into Supabase with the anon key and return=minimal', async () => {
     const res = await POST(post({ rows: [row(), row({ type: 'activity_completed', code: undefined, challenge: 1, stars: 2, seconds: 30, mistakes: 1 })] }));
     expect(res.status).toBe(200);

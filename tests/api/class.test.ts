@@ -20,6 +20,12 @@ describe('GET /api/class', () => {
     vi.unstubAllGlobals();
   });
 
+  it('looks up "test01", "TEST01" and " Test01 " as the same class (F7, dashboard)', async () => {
+    for (const code of ['test01', 'TEST01', '%20Test01%20']) await GET(get(`?code=${code}`));
+    const asked = fetchMock.mock.calls.map((c) => JSON.parse(String((c[1] as RequestInit).body)).p_class_code);
+    expect(asked).toEqual(['TEST01', 'TEST01', 'TEST01']);
+  });
+
   it('calls the class_events RPC with the upper-cased code and server keys', async () => {
     const res = await GET(get('?code=demo1'));
     expect(res.status).toBe(200);

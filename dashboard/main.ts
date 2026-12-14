@@ -2,6 +2,7 @@
  * Teacher dashboard page: class code -> /api/class -> table + top mistakes.
  * All student text is written with textContent (nicknames are typed by students).
  */
+import { normalizeClassCode } from '../src/tutor/progress-rows.js';
 import { ACTIVITY_LABELS, formatDuration, formatEat, starString, summarizeClass, type ClassRow, type ClassSummary } from './summary.js';
 
 const REFRESH_MS = 30_000; // keep the view live during a lesson or the demo
@@ -105,8 +106,9 @@ async function load(code: string, quiet = false): Promise<void> {
 }
 
 function show(raw: string): void {
-  const code = raw.trim().toUpperCase();
-  if (!/^[A-Z0-9]{4,8}$/.test(code)) {
+  // Same rule as the app and the server: "test01" and "TEST01" are one class (F7).
+  const code = normalizeClassCode(raw);
+  if (!code) {
     setStatus('Class code: 4 to 8 letters or numbers.', true);
     input.focus();
     return;
