@@ -12,9 +12,10 @@ import {
 import { BuildPart, GameState, Part } from '../lab-components.js';
 import { LAYOUT, placeGamePanel, TABLE, toWorld } from '../lab.js';
 import { learning } from '../learning.js';
-import { PHASE_BUILD, PHASE_CIRCUIT, PHASE_MICRO, PHASE_PLAYING, PHASE_TUTORIAL } from '../nav.js';
+import { PHASE_BUILD, PHASE_CIRCUIT, PHASE_MENU, PHASE_MICRO, PHASE_PLAYING, PHASE_TUTORIAL } from '../nav.js';
 import { onLangChange, t } from '../shell/i18n.js';
-import { approach, clampFocus, createDoubleTap, ZOOM_IN } from './tap-math.js';
+import { approach, clampFocus, clampZoom, createDoubleTap, panFocus, ZOOM_IN } from './tap-math.js';
+import { attachTouchCamera } from './touch-camera.js';
 import { playSfx } from '../sfx.js';
 import { WEB } from './state.js';
 
@@ -68,8 +69,12 @@ export class BrowserModeSystem extends createSystem({
   private pointerId = -1;
   private layoutApplied = false;
   // Zoom (F1; top right so it never covers Robo's hint box): target state, eased camera state, focus in table-local metres.
-  private zoomed = false;
+  private targetK = 1;
   private zoomK = 1;
+  /** Two-finger gesture start: zoom and focus to apply the gesture to. */
+  private gestureK = 1;
+  private gestureFocus: [number, number] = [0, 0];
+  private camDistance = 1;
   private focus: [number, number] = [0, 0];
   private focusNow: [number, number] = [0, 0];
   private lastTap: [number, number] = [0, 0];
@@ -95,6 +100,15 @@ export class BrowserModeSystem extends createSystem({
       if (e.pointerId === this.pointerId) this.release(false);
     };
     this.createZoomButton();
+    // Two-finger pan + pinch zoom on phones; one finger is unchanged (touch-camera.ts).
+    this.cleanupFuncs.push(
+      attachTouchCamera(canvas, {
+        active: () => this.active() && this.inLevel(),
+        gestureStart: (x, y) => this.onGestureStart(x, y),
+        gesture: (scale, dx, dy) => this.onGesture(scale, dx, dy),
+        gestureEnd: () => this.setZoomLabel(),
+      }),
+    );
     canvas.addEventListener('pointerdown', down);
     canvas.addEventListener('pointermove', move);
     canvas.addEventListener('pointerup', up);
@@ -156,7 +170,11 @@ export class BrowserModeSystem extends createSystem({
     this.kind = kind;
     WEB.dragged = best;
     this.pointerId = e.pointerId;
-    this.renderer.domElement.setPointerCapture(e.pointerId);
+    try {
+      this.renderer.domElement.setPointerCapture(e.pointerId);
+    } catch {
+      // A tap replayed by touch-camera.ts after the finger already lifted: nothing to capture.
+    }
     const p = best.object3D!.position;
     this.target[0] = p.x;
     this.target[1] = LAYOUT.topY + this.lift();
@@ -240,38 +258,92 @@ export class BrowserModeSystem extends createSystem({
     this.cleanupFuncs.push(onLangChange(label), () => b.remove(), () => style.remove());
   }
 
-  private setZoom(on: boolean): void {
-    this.zoomed = on;
-    // Zoom in toward the last place tapped on the bench (the pin being wired).
-    if (on) this.focus = clampFocus(this.lastTap[0], this.lastTap[1], TABLE.width / 2, TABLE.depth / 2);
-    if (this.zoomButton) this.zoomButton.textContent = t(on ? 'zoom.out' : 'zoom.in');
+  /** Zoomed in at all (button / double-tap preset or a pinch). */
+  private get zoomed(): boolean {
+    return this.targetK < 0.95;
   }
 
-  /** Remember where on the bench the player tapped; a double-tap toggles zoom there. */
-  private onBenchTap(e: PointerEvent): void {
-    this.aim(e);
+  private setZoomLabel(): void {
+    if (this.zoomButton) this.zoomButton.textContent = t(this.zoomed ? 'zoom.out' : 'zoom.in');
+  }
+
+  private setZoom(on: boolean): void {
+    this.targetK = on ? ZOOM_IN : 1;
+    // Zoom in toward the last place tapped on the bench (the pin being wired).
+    if (on) this.focus = clampFocus(this.lastTap[0], this.lastTap[1], TABLE.width / 2, TABLE.depth / 2);
+    this.setZoomLabel();
+  }
+
+  /** A level with a bench is showing (not the level menu). */
+  private inLevel(): boolean {
+    for (const e of this.queries.game.entities) return e.getValue(GameState, 'phase') !== PHASE_MENU;
+    return false;
+  }
+
+  /** Bench point (table-local x, z) under a screen point, or null if off the bench. */
+  private benchPoint(clientX: number, clientY: number): [number, number] | null {
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    this.ndc.set(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
+    this.raycaster.setFromCamera(this.ndc, this.camera);
     this.plane.constant = -LAYOUT.topY;
-    if (this.raycaster.ray.intersectPlane(this.plane, this.hit) == null) return;
+    if (this.raycaster.ray.intersectPlane(this.plane, this.hit) == null) return null;
     const c = Math.cos(LAYOUT.yaw);
     const s = Math.sin(LAYOUT.yaw);
     const dx = this.hit.x - LAYOUT.x;
     const dz = this.hit.z - LAYOUT.z;
     const lx = dx * c - dz * s;
     const lz = dx * s + dz * c;
-    if (Math.abs(lx) > TABLE.width / 2 || Math.abs(lz) > TABLE.depth / 2) return; // off the bench
-    this.lastTap[0] = lx;
-    this.lastTap[1] = lz;
+    return Math.abs(lx) > TABLE.width / 2 || Math.abs(lz) > TABLE.depth / 2 ? null : [lx, lz];
+  }
+
+  private onGestureStart(x: number, y: number): void {
+    if (WEB.dragged != null) this.release(false);
+    // Starting from the full view: zoom toward the point between the fingers.
+    if (this.zoomK > 0.97) {
+      const p = this.benchPoint(x, y);
+      if (p) this.focus = clampFocus(p[0], p[1], TABLE.width / 2, TABLE.depth / 2);
+      this.focusNow[0] = this.focus[0];
+      this.focusNow[1] = this.focus[1];
+    }
+    this.gestureK = this.targetK;
+    this.gestureFocus = [this.focus[0], this.focus[1]];
+  }
+
+  /** Pinch zooms (clamped), two-finger drag pans (clamped to the bench). Applied at once, no easing. */
+  private onGesture(scale: number, dx: number, dy: number): void {
+    this.targetK = this.zoomK = clampZoom(this.gestureK / scale);
+    const cam = this.camera;
+    const metresPerPx =
+      (2 * this.camDistance * Math.tan(((cam.fov * Math.PI) / 180) / 2)) / Math.max(1, this.renderer.domElement.clientHeight);
+    // Part-way zoomed, the camera looks only part-way at the focus (blend), so move the
+    // focus further to keep the bench under the fingers.
+    const blend = Math.max(0.2, Math.min(1, (1 - this.zoomK) / (1 - ZOOM_IN)));
+    this.focus = panFocus(this.gestureFocus, dx, dy, metresPerPx / blend, PITCH, TABLE.width / 2, TABLE.depth / 2);
+    this.focusNow[0] = this.focus[0];
+    this.focusNow[1] = this.focus[1];
+  }
+
+  /** Remember where on the bench the player tapped; a double-tap toggles zoom there. */
+  private onBenchTap(e: PointerEvent): void {
+    const p = this.benchPoint(e.clientX, e.clientY);
+    if (p == null) return; // off the bench
+    this.lastTap[0] = p[0];
+    this.lastTap[1] = p[1];
     if (this.doubleTap(e.clientX, e.clientY, e.timeStamp)) this.setZoom(!this.zoomed);
   }
 
-  /** Show the ZOOM button in the pin levels; leaving them zooms back out. */
+  /**
+   * ZOOM button: in the pin levels, and in any level while zoomed in (one tap back to
+   * the full view, so the level panel is always reachable). Leaving a level zooms out.
+   */
   private syncZoomUi(): void {
-    const show = this.active() && this.zoomable();
-    if (show !== this.zoomPhase) {
-      this.zoomPhase = show;
-      if (!show && this.zoomed) this.setZoom(false);
-      if (!show) this.lastTap[0] = this.lastTap[1] = 0;
+    const inLevel = this.active() && this.inLevel();
+    if (inLevel !== this.zoomPhase) {
+      this.zoomPhase = inLevel;
+      if (!inLevel && this.zoomed) this.setZoom(false);
+      if (!inLevel) this.lastTap[0] = this.lastTap[1] = 0;
     }
+    const show = inLevel && (this.zoomable() || this.zoomed);
     if (this.zoomButton && this.zoomButton.hidden === show) this.zoomButton.hidden = !show;
   }
 
@@ -280,10 +352,11 @@ export class BrowserModeSystem extends createSystem({
     const halfV = ((cam.fov * Math.PI) / 180) / 2;
     const halfH = Math.atan(Math.tan(halfV) * cam.aspect);
     const distance = Math.max(MIN_DISTANCE, VIEW_HALF_WIDTH / Math.tan(halfH)) * this.zoomK;
+    this.camDistance = distance;
     toWorld(0.03, 0.14, -0.08, this.tmp); // middle of table + panel
     this.look.set(this.tmp[0], this.tmp[1], this.tmp[2]);
     // Zoomed: look at the focus on the bench instead (blend by how far in we are).
-    const blend = (1 - this.zoomK) / (1 - ZOOM_IN);
+    const blend = Math.min(1, (1 - this.zoomK) / (1 - ZOOM_IN));
     if (blend > 0.001) {
       toWorld(this.focusNow[0], 0.02, this.focusNow[1], this.zoomTmp);
       this.look.x += (this.zoomTmp[0] - this.look.x) * blend;
@@ -310,7 +383,7 @@ export class BrowserModeSystem extends createSystem({
 
   update(delta: number): void {
     this.syncZoomUi();
-    this.zoomK = approach(this.zoomK, this.zoomed ? ZOOM_IN : 1, delta);
+    this.zoomK = approach(this.zoomK, this.targetK, delta);
     this.focusNow[0] = approach(this.focusNow[0], this.focus[0], delta);
     this.focusNow[1] = approach(this.focusNow[1], this.focus[1], delta);
     if (!this.active()) {

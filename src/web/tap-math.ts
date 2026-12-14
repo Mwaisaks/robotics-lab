@@ -31,6 +31,32 @@ export function createDoubleTap({ maxGapMs = 350, maxDistPx = 30 } = {}) {
 /** Camera distance multiplier when zoomed in (closer to the bench). */
 export const ZOOM_IN = 0.45;
 
+/** Closest pinch zoom (camera distance multiplier); 1 = the full view, never further out. */
+export const ZOOM_MAX_IN = 0.3;
+
+export function clampZoom(k: number): number {
+  return Math.min(1, Math.max(ZOOM_MAX_IN, Number.isFinite(k) ? k : 1));
+}
+
+/**
+ * Two-finger pan: the bench follows the fingers, so the focus moves the other way.
+ * Screen x maps to table x; screen y to table depth, stretched by the camera pitch.
+ * Clamped so the focus stays on the bench (it can't be lost).
+ */
+export function panFocus(
+  start: readonly [number, number],
+  dxPx: number,
+  dyPx: number,
+  metresPerPx: number,
+  pitch: number,
+  halfW: number,
+  halfD: number,
+): [number, number] {
+  const x = start[0] - dxPx * metresPerPx;
+  const z = start[1] - (dyPx * metresPerPx) / Math.max(0.2, Math.sin(pitch));
+  return clampFocus(x, z, halfW, halfD);
+}
+
 /** Keep the zoom focus (table-local x, z) on the table, `margin` inside its edges. */
 export function clampFocus(x: number, z: number, halfW: number, halfD: number, margin = 0.08): [number, number] {
   const mx = Math.max(0, halfW - margin);
