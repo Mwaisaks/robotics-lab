@@ -12,7 +12,9 @@ import {
 import { BuildPart, GameState, Part } from '../lab-components.js';
 import { LAYOUT, placeGamePanel, TABLE, toWorld } from '../lab.js';
 import { learning } from '../learning.js';
-import { PHASE_BUILD, PHASE_PLAYING, PHASE_TUTORIAL } from '../nav.js';
+import { PHASE_BUILD, PHASE_CIRCUIT, PHASE_MICRO, PHASE_PLAYING, PHASE_TUTORIAL } from '../nav.js';
+import { onLangChange, t } from '../shell/i18n.js';
+import { approach, clampFocus, createDoubleTap, ZOOM_IN } from './tap-math.js';
 import { playSfx } from '../sfx.js';
 import { WEB } from './state.js';
 
@@ -28,6 +30,9 @@ import { WEB } from './state.js';
  *   above the table, release = drop. Level 1: physics and GameSystem decide the
  *   result exactly as in the headset (same scoring, sounds, arm, events).
  *   Build the robot: BuildSystem's own release check snaps or returns the part.
+ * - Levels 3-4 (Light it up, Build the robot, Microcontroller lab): a ZOOM button and
+ *   double-tap on the bench move the camera closer to where the player last tapped,
+ *   and back (phone test F1: the pins are small on a phone).
  */
 type DragKind = 'sort' | 'build';
 const LIFT = 0.1; // Level 1 parts float this high above the table (above GameSystem's placement check)
@@ -38,6 +43,14 @@ const VIEW_HALF_WIDTH = 0.56; // metres of table (+ arm) to fit across the scree
 const MIN_DISTANCE = 1.0;
 const PANEL_LOCAL: [number, number, number] = [0, 0.2, -0.38];
 const IDENTITY: [number, number, number, number] = [0, 0, 0, 1];
+const ZOOM_CSS = `
+#zoom-button { position: fixed; right: 16px; top: calc(16px + env(safe-area-inset-top)); z-index: 5;
+  min-width: 96px; min-height: 64px; padding: 0 18px; border: 0; border-radius: 18px; background: #f5c542; color: #1c1d20;
+  font: 700 20px system-ui, sans-serif; letter-spacing: 1px; touch-action: manipulation; cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.35); }
+#zoom-button[hidden] { display: none; }
+#zoom-button:focus-visible { outline: 4px solid #ffffff; outline-offset: 3px; }
+`;
 
 export class BrowserModeSystem extends createSystem({
   parts: { required: [Part] },
@@ -54,6 +67,16 @@ export class BrowserModeSystem extends createSystem({
   private target: [number, number, number] = [0, 0, 0];
   private pointerId = -1;
   private layoutApplied = false;
+  // Zoom (F1; top right so it never covers Robo's hint box): target state, eased camera state, focus in table-local metres.
+  private zoomed = false;
+  private zoomK = 1;
+  private focus: [number, number] = [0, 0];
+  private focusNow: [number, number] = [0, 0];
+  private lastTap: [number, number] = [0, 0];
+  private doubleTap = createDoubleTap();
+  private zoomButton?: HTMLButtonElement;
+  private zoomPhase = false;
+  private zoomTmp: [number, number, number] = [0, 0, 0];
 
   init(): void {
     const canvas = this.renderer.domElement;
@@ -71,6 +94,7 @@ export class BrowserModeSystem extends createSystem({
     const cancel = (e: PointerEvent) => {
       if (e.pointerId === this.pointerId) this.release(false);
     };
+    this.createZoomButton();
     canvas.addEventListener('pointerdown', down);
     canvas.addEventListener('pointermove', move);
     canvas.addEventListener('pointerup', up);
@@ -111,6 +135,7 @@ export class BrowserModeSystem extends createSystem({
   }
 
   private onDown(e: PointerEvent): void {
+    if (this.active() && this.zoomable()) this.onBenchTap(e);
     const kind = this.dragKind();
     if (!this.active() || kind == null || WEB.dragged != null) return;
     this.aim(e);
@@ -188,13 +213,83 @@ export class BrowserModeSystem extends createSystem({
     }
   }
 
+  /** Levels with small pins: zoom is offered there (browser mode only). */
+  private zoomable(): boolean {
+    for (const e of this.queries.game.entities) {
+      const phase = e.getValue(GameState, 'phase');
+      return phase === PHASE_CIRCUIT || phase === PHASE_BUILD || phase === PHASE_MICRO;
+    }
+    return false;
+  }
+
+  private createZoomButton(): void {
+    const style = document.createElement('style');
+    style.textContent = ZOOM_CSS;
+    document.head.appendChild(style);
+    const b = document.createElement('button');
+    b.id = 'zoom-button';
+    b.type = 'button';
+    b.hidden = true;
+    b.addEventListener('click', () => this.setZoom(!this.zoomed));
+    document.body.appendChild(b);
+    this.zoomButton = b;
+    const label = () => {
+      b.textContent = t(this.zoomed ? 'zoom.out' : 'zoom.in');
+    };
+    label();
+    this.cleanupFuncs.push(onLangChange(label), () => b.remove(), () => style.remove());
+  }
+
+  private setZoom(on: boolean): void {
+    this.zoomed = on;
+    // Zoom in toward the last place tapped on the bench (the pin being wired).
+    if (on) this.focus = clampFocus(this.lastTap[0], this.lastTap[1], TABLE.width / 2, TABLE.depth / 2);
+    if (this.zoomButton) this.zoomButton.textContent = t(on ? 'zoom.out' : 'zoom.in');
+  }
+
+  /** Remember where on the bench the player tapped; a double-tap toggles zoom there. */
+  private onBenchTap(e: PointerEvent): void {
+    this.aim(e);
+    this.plane.constant = -LAYOUT.topY;
+    if (this.raycaster.ray.intersectPlane(this.plane, this.hit) == null) return;
+    const c = Math.cos(LAYOUT.yaw);
+    const s = Math.sin(LAYOUT.yaw);
+    const dx = this.hit.x - LAYOUT.x;
+    const dz = this.hit.z - LAYOUT.z;
+    const lx = dx * c - dz * s;
+    const lz = dx * s + dz * c;
+    if (Math.abs(lx) > TABLE.width / 2 || Math.abs(lz) > TABLE.depth / 2) return; // off the bench
+    this.lastTap[0] = lx;
+    this.lastTap[1] = lz;
+    if (this.doubleTap(e.clientX, e.clientY, e.timeStamp)) this.setZoom(!this.zoomed);
+  }
+
+  /** Show the ZOOM button in the pin levels; leaving them zooms back out. */
+  private syncZoomUi(): void {
+    const show = this.active() && this.zoomable();
+    if (show !== this.zoomPhase) {
+      this.zoomPhase = show;
+      if (!show && this.zoomed) this.setZoom(false);
+      if (!show) this.lastTap[0] = this.lastTap[1] = 0;
+    }
+    if (this.zoomButton && this.zoomButton.hidden === show) this.zoomButton.hidden = !show;
+  }
+
   private placeCamera(): void {
     const cam = this.camera;
     const halfV = ((cam.fov * Math.PI) / 180) / 2;
     const halfH = Math.atan(Math.tan(halfV) * cam.aspect);
-    const distance = Math.max(MIN_DISTANCE, VIEW_HALF_WIDTH / Math.tan(halfH));
+    const distance = Math.max(MIN_DISTANCE, VIEW_HALF_WIDTH / Math.tan(halfH)) * this.zoomK;
     toWorld(0.03, 0.14, -0.08, this.tmp); // middle of table + panel
     this.look.set(this.tmp[0], this.tmp[1], this.tmp[2]);
+    // Zoomed: look at the focus on the bench instead (blend by how far in we are).
+    const blend = (1 - this.zoomK) / (1 - ZOOM_IN);
+    if (blend > 0.001) {
+      toWorld(this.focusNow[0], 0.02, this.focusNow[1], this.zoomTmp);
+      this.look.x += (this.zoomTmp[0] - this.look.x) * blend;
+      this.look.y += (this.zoomTmp[1] - this.look.y) * blend;
+      this.look.z += (this.zoomTmp[2] - this.look.z) * blend;
+    }
     const flat = Math.cos(PITCH) * distance;
     cam.position.set(
       this.look.x + Math.sin(LAYOUT.yaw) * flat,
@@ -213,7 +308,11 @@ export class BrowserModeSystem extends createSystem({
     panel.lookAt(this.camera.position);
   }
 
-  update(): void {
+  update(delta: number): void {
+    this.syncZoomUi();
+    this.zoomK = approach(this.zoomK, this.zoomed ? ZOOM_IN : 1, delta);
+    this.focusNow[0] = approach(this.focusNow[0], this.focus[0], delta);
+    this.focusNow[1] = approach(this.focusNow[1], this.focus[1], delta);
     if (!this.active()) {
       if (WEB.dragged != null) this.release(false);
       if (this.layoutApplied) {
