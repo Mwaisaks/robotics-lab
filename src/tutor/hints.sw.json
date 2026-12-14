@@ -1,24 +1,40 @@
 {
   "sort": {
     "WRONG_BIN": "Kisanduku hicho ni cha kifaa kingine. Linganisha rangi na umbo.",
-    "OUT_OF_REACH": "Mkono wa roboti hauwezi kufika mbali hivyo. Kila roboti ina eneo inaloweza kufikia.",
-    "DROPPED_OFF_TABLE": "Lo, kimeanguka. Weka vifaa ndani ya eneo la kazi."
+    "OUT_OF_REACH": "Ni mbali mno kwa mkono. Weka vifaa karibu.",
+    "DROPPED_OFF_TABLE": "Lo, kimeanguka kutoka mezani. Weka vifaa taratibu ndani ya eneo la kazi."
   },
   "program": {
     "HIT_WALL": "Roboti imegonga ukingo. Hesabu miraba kabla ya kusonga mbele.",
     "HIT_OBSTACLE": "Kuna kizuizi njiani. Jaribu kugeuka kabla ya kusonga mbele.",
-    "MISSED_GOAL": "Karibu! Programu imeisha kabla ya nyota. Ongeza hatua zinazokosekana.",
+    "MISSED_GOAL": "Umekaribia! Programu imeisha kabla ya nyota, kwa hiyo ongeza hatua zinazokosekana.",
     "WRONG_TURN": "Kushoto na kulia ni kwa mtazamo wa roboti. Angalia macho yake yanaelekea wapi.",
-    "TOO_MANY_BLOCKS": "Umeweza! Je, unaweza kutumia RUDIA ili utumie vipande vichache?",
-    "EMPTY_PROGRAM": "Ongeza vipande kwanza, kisha bonyeza ENDESHA."
+    "TOO_MANY_BLOCKS": "Umeweza! Je, unaweza kutumia RUDIA (REPEAT) ili utumie vipande vichache?",
+    "EMPTY_PROGRAM": "Ongeza vipande kwanza, kisha bonyeza ENDESHA (RUN)."
   },
   "circuit": {
     "OPEN_LOOP": "Umeme unahitaji mzunguko kamili. Unganisha tena upande hasi wa betri.",
-    "LED_REVERSED": "LED hufanya kazi upande mmoja tu. Mguu mrefu (+) uelekee upande chanya wa betri.",
+    "LED_REVERSED": "LED huwaka ikiunganishwa upande mmoja tu. Mguu mrefu (+) uelekee upande chanya wa betri.",
     "NO_RESISTOR": "Ongeza kipingamizi. Hupunguza mkondo ili LED isiungue.",
     "SHORT_CIRCUIT": "Hiyo ni saketi fupi. Mkondo lazima upite kwenye vifaa, si kuvizunguka.",
     "LED_NOT_IN_LOOP": "LED bado haiko kwenye mzunguko. Iunganishe kati ya kipingamizi na betri.",
     "SWITCH_NOT_IN_LOOP": "Weka swichi kwenye mzunguko na uiwashe ili mkondo upite.",
     "SWITCH_OFF": "Weka swichi kwenye mzunguko na uiwashe ili mkondo upite."
+  },
+  "micro": {
+    "LED_WRONG_PIN": "Programu inawasha pini D13. Unganisha mguu mrefu (+) wa LED kwenye D13.",
+    "LED_REVERSED": "LED huwaka ikiunganishwa upande mmoja tu. Mguu mrefu (+) uende D13 na mfupi uende GND.",
+    "NO_GND": "Mkondo unahitaji njia ya kurudi kwenye bodi. Unganisha GND au mguu mfupi kwenye pini ya GND.",
+    "SENSOR_MISWIRED": "Kila pini ya kihisi ina kazi moja. VCC iende 5V, TRIG iende D7 na ECHO iende D8.",
+    "SHORT_CIRCUIT": "Hiyo ni saketi fupi: 5V imeunganishwa moja kwa moja na GND. Umeme lazima upite kwenye kifaa kwanza.",
+    "PROGRAM_INCOMPLETE": "Uamuzi unahitaji pande zote mbili. Tumia IF NEAR, kitendo, ELSE, kisha kitendo.",
+    "LOGIC_REVERSED": "Angalia kila upande unafanya nini. LED ON iwe chini ya IF NEAR, LED OFF chini ya ELSE."
+  },
+  "build": {
+    "WRONG_SLOT": "Kifaa hicho kinakaa mahali pengine. Magurudumu pembeni, mota kando yake, na bodi katikati."
+  },
+  "arm": {
+    "TARGET_UNREACHABLE": "Mkono hauwezi kufika hapo. Chagua lengo lililo ndani ya eneo unaloweza kufikia.",
+    "JOINT_LIMIT": "Kiungo hicho hakiwezi kupinda zaidi. Jaribu kusogeza kiungo kingine."
   }
 }

@@ -163,6 +163,46 @@
     color: #1f9d55;
   }
 
+  .menu-button {
+    margin-top: 2px;
+    height: 60px;
+    justify-content: center;
+  }
+
+  .menu-label {
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  .group {
+    margin-top: 10px;
+    color: #6b5a00;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+  }
+
+  .group:dark {
+    color: #f5d90a;
+  }
+
+  .soon {
+    margin-top: 2px;
+    width: 100%;
+    padding-x: 12px;
+    padding-y: 8px;
+    border-radius: 14px;
+    border-width: 2px;
+    border-color: #5a5d66;
+    color: #5a5d66;
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  .soon:dark {
+    color: #b8bac0;
+  }
+
   .row-buttons {
     flex-direction: row;
     gap: 12px;
@@ -209,6 +249,12 @@
     justify-content: center;
   }
 
+  .slot-n {
+    font-size: 20px;
+    font-weight: 700;
+    color: #ffffff;
+  }
+
   .slot-icon {
     width: 28px;
     height: 28px;
@@ -223,6 +269,14 @@
   .cmd-label {
     font-size: 22px;
     font-weight: 700;
+  }
+
+  .turn-label {
+    margin-right: 8px;
+  }
+
+  .micro-label {
+    font-size: 18px;
   }
 
   .button-tiny {
@@ -262,31 +316,72 @@
     height: 64px;
     color: #f5c542;
   }
+  .mslot {
+    width: 92px;
+    height: 44px;
+    border-radius: 8px;
+    border-width: 3px;
+    border-color: #3a3d45;
+    background-color: #2b2e35;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mslot-text {
+    font-size: 17px;
+    font-weight: 700;
+    color: #ffffff;
+  }
+
+  .dist-button {
+    height: 62px;
+    justify-content: center;
+  }
 </style>
 <Panel class="panel-root">
   <div id="menu-view" class="view">
-    <div class="eyebrow">ROBOT ARM LAB</div>
+    <div class="eyebrow">ROBOTICS LAB</div>
     <div class="heading">Choose a level</div>
-    <Button id="level1-button" class="level-button">
-      <ButtonLabel class="level-label">1  SORT PARTS</ButtonLabel>
-      <ButtonIcon><Check id="tick-1" class="tick" style="display: none"></Check></ButtonIcon>
+    <div class="group">BEGINNER</div>
+    <div class="row-buttons">
+      <Button id="level1-button" class="menu-button grow">
+        <ButtonLabel class="menu-label">1  SORT</ButtonLabel>
+        <ButtonIcon><Check id="tick-1" class="tick" style="display: none"></Check></ButtonIcon>
+      </Button>
+      <Button id="level2-button" class="menu-button grow">
+        <ButtonLabel class="menu-label">2  PROGRAM</ButtonLabel>
+        <ButtonIcon><Check id="tick-2" class="tick" style="display: none"></Check></ButtonIcon>
+      </Button>
+    </div>
+    <div class="row-buttons">
+      <Button id="level3-button" class="menu-button grow">
+        <ButtonLabel class="menu-label">3  LIGHT IT UP</ButtonLabel>
+        <ButtonIcon><Check id="tick-3" class="tick" style="display: none"></Check></ButtonIcon>
+      </Button>
+      <Button id="build-button" class="menu-button grow">
+        <ButtonLabel class="menu-label">3B  BUILD</ButtonLabel>
+        <ButtonIcon><Check id="tick-3b" class="tick" style="display: none"></Check></ButtonIcon>
+      </Button>
+    </div>
+    <div class="group">INTERMEDIATE</div>
+    <Button id="level4-button" class="menu-button">
+      <ButtonLabel id="level4-label" class="menu-label">4  MICROCONTROLLER LAB</ButtonLabel>
     </Button>
-    <Button id="level2-button" class="level-button">
-      <ButtonLabel class="level-label">2  PROGRAM ROBOT</ButtonLabel>
-      <ButtonIcon><Check id="tick-2" class="tick" style="display: none"></Check></ButtonIcon>
-    </Button>
-    <Button id="level3-button" class="level-button">
-      <ButtonLabel class="level-label">3  LIGHT IT UP</ButtonLabel>
-      <ButtonIcon><Check id="tick-3" class="tick" style="display: none"></Check></ButtonIcon>
-    </Button>
-    <Button id="exit-button-menu" class="button-small" variant="secondary">
-      <ButtonLabel class="button-small-label">EXIT</ButtonLabel>
-    </Button>
+    <div class="group">ADVANCED</div>
+    <div id="advanced-soon" class="soon">Coming soon: arm control, IK, PID</div>
+    <div class="row-buttons">
+      <Button id="lang-button" class="button-small grow">
+        <ButtonLabel id="lang-label" class="button-small-label">KISWAHILI</ButtonLabel>
+      </Button>
+      <Button id="exit-button-menu" class="button-small grow" variant="secondary">
+        <ButtonLabel class="button-small-label">EXIT</ButtonLabel>
+      </Button>
+    </div>
   </div>
   <div id="start-view" class="view" style="display: none">
-    <div class="eyebrow">ROBOT ARM LAB</div>
+    <div class="eyebrow">ROBOTICS LAB</div>
     <div class="heading">Sort the parts</div>
-    <div class="body">Pinch a part. Drop it on its color.</div>
+    <div id="start-body" class="body">Pinch a part. Drop it on its color.</div>
     <Button id="start-button" class="button">
       <ButtonLabel class="button-label">START</ButtonLabel>
     </Button>
@@ -301,17 +396,17 @@
     <div class="eyebrow">HOW TO PLAY</div>
     <div class="tut-step-row">
       <Hand class="tut-icon"></Hand>
-      <div class="tut-text">Hold up your hands</div>
+      <div id="tut-hands" class="tut-text">Hold up your hands</div>
     </div>
     <div class="tut-step-row">
       <Grab class="tut-icon"></Grab>
-      <div class="tut-text">Touch a part, then pinch</div>
+      <div id="tut-grab" class="tut-text">Touch a part, then pinch</div>
     </div>
     <div class="tut-step-row">
       <Target class="tut-icon"></Target>
       <div class="tut-text">Drop it on its colour</div>
     </div>
-    <div class="tut-sub">Point, then pinch to press</div>
+    <div id="tut-press" class="tut-sub">Point, then pinch to press</div>
     <Button id="skip-button" class="button">
       <ButtonLabel class="button-label">PLAY</ButtonLabel>
     </Button>
@@ -368,6 +463,7 @@
         <RotateCcw id="slot-0-left" class="slot-icon" style="display: none"></RotateCcw>
         <RotateCw id="slot-0-right" class="slot-icon" style="display: none"></RotateCw>
         <Repeat id="slot-0-rep" class="slot-icon" style="display: none"></Repeat>
+        <div id="slot-0-n" class="slot-n" style="display: none">x2</div>
       </div>
       <div id="slot-1" class="slot">
         <ArrowUp id="slot-1-fwd" class="slot-icon" style="display: none"></ArrowUp>
@@ -375,6 +471,7 @@
         <RotateCcw id="slot-1-left" class="slot-icon" style="display: none"></RotateCcw>
         <RotateCw id="slot-1-right" class="slot-icon" style="display: none"></RotateCw>
         <Repeat id="slot-1-rep" class="slot-icon" style="display: none"></Repeat>
+        <div id="slot-1-n" class="slot-n" style="display: none">x2</div>
       </div>
       <div id="slot-2" class="slot">
         <ArrowUp id="slot-2-fwd" class="slot-icon" style="display: none"></ArrowUp>
@@ -382,6 +479,7 @@
         <RotateCcw id="slot-2-left" class="slot-icon" style="display: none"></RotateCcw>
         <RotateCw id="slot-2-right" class="slot-icon" style="display: none"></RotateCw>
         <Repeat id="slot-2-rep" class="slot-icon" style="display: none"></Repeat>
+        <div id="slot-2-n" class="slot-n" style="display: none">x2</div>
       </div>
       <div id="slot-3" class="slot">
         <ArrowUp id="slot-3-fwd" class="slot-icon" style="display: none"></ArrowUp>
@@ -389,6 +487,7 @@
         <RotateCcw id="slot-3-left" class="slot-icon" style="display: none"></RotateCcw>
         <RotateCw id="slot-3-right" class="slot-icon" style="display: none"></RotateCw>
         <Repeat id="slot-3-rep" class="slot-icon" style="display: none"></Repeat>
+        <div id="slot-3-n" class="slot-n" style="display: none">x2</div>
       </div>
       <div id="slot-4" class="slot">
         <ArrowUp id="slot-4-fwd" class="slot-icon" style="display: none"></ArrowUp>
@@ -396,6 +495,7 @@
         <RotateCcw id="slot-4-left" class="slot-icon" style="display: none"></RotateCcw>
         <RotateCw id="slot-4-right" class="slot-icon" style="display: none"></RotateCw>
         <Repeat id="slot-4-rep" class="slot-icon" style="display: none"></Repeat>
+        <div id="slot-4-n" class="slot-n" style="display: none">x2</div>
       </div>
       <div id="slot-5" class="slot">
         <ArrowUp id="slot-5-fwd" class="slot-icon" style="display: none"></ArrowUp>
@@ -403,6 +503,7 @@
         <RotateCcw id="slot-5-left" class="slot-icon" style="display: none"></RotateCcw>
         <RotateCw id="slot-5-right" class="slot-icon" style="display: none"></RotateCw>
         <Repeat id="slot-5-rep" class="slot-icon" style="display: none"></Repeat>
+        <div id="slot-5-n" class="slot-n" style="display: none">x2</div>
       </div>
       <div id="slot-6" class="slot">
         <ArrowUp id="slot-6-fwd" class="slot-icon" style="display: none"></ArrowUp>
@@ -410,6 +511,7 @@
         <RotateCcw id="slot-6-left" class="slot-icon" style="display: none"></RotateCcw>
         <RotateCw id="slot-6-right" class="slot-icon" style="display: none"></RotateCw>
         <Repeat id="slot-6-rep" class="slot-icon" style="display: none"></Repeat>
+        <div id="slot-6-n" class="slot-n" style="display: none">x2</div>
       </div>
       <div id="slot-7" class="slot">
         <ArrowUp id="slot-7-fwd" class="slot-icon" style="display: none"></ArrowUp>
@@ -417,6 +519,7 @@
         <RotateCcw id="slot-7-left" class="slot-icon" style="display: none"></RotateCcw>
         <RotateCw id="slot-7-right" class="slot-icon" style="display: none"></RotateCw>
         <Repeat id="slot-7-rep" class="slot-icon" style="display: none"></Repeat>
+        <div id="slot-7-n" class="slot-n" style="display: none">x2</div>
       </div>
       </div>
       <div class="row-buttons">
@@ -431,16 +534,16 @@
       </div>
       <div class="row-buttons">
         <Button id="cmd-left" class="cmd grow">
+          <ButtonLabel id="cmd-left-label" class="cmd-label turn-label">TURN</ButtonLabel>
           <ButtonIcon><RotateCcw></RotateCcw></ButtonIcon>
-          <ButtonLabel class="cmd-label">LEFT</ButtonLabel>
         </Button>
         <Button id="cmd-right" class="cmd grow">
+          <ButtonLabel id="cmd-right-label" class="cmd-label turn-label">TURN</ButtonLabel>
           <ButtonIcon><RotateCw></RotateCw></ButtonIcon>
-          <ButtonLabel class="cmd-label">RIGHT</ButtonLabel>
         </Button>
         <Button id="cmd-rep" class="cmd grow">
           <ButtonIcon><Repeat></Repeat></ButtonIcon>
-          <ButtonLabel class="cmd-label">x2</ButtonLabel>
+          <ButtonLabel id="cmd-rep-label" class="cmd-label">REPEAT</ButtonLabel>
         </Button>
       </div>
       <div class="row-buttons">
@@ -487,7 +590,7 @@
       <div class="tut-sub">A simplified circuit model</div>
       <div class="tut-step-row">
         <Pointer class="step-icon"></Pointer>
-        <div class="step-text">Pinch two dots: a wire</div>
+        <div id="circ-step-pins" class="step-text">Point + pinch the pins</div>
       </div>
       <div class="tut-step-row">
         <Lightbulb class="step-icon"></Lightbulb>
@@ -497,7 +600,7 @@
         <Zap class="step-icon"></Zap>
         <div class="step-text">Press POWER to test</div>
       </div>
-      <div id="circ-msg" class="prog-instr">Pinch two dots to add a wire</div>
+      <div id="circ-msg" class="prog-instr">Point + pinch the pins</div>
       <div class="row-buttons">
         <Button id="circ-undo" class="cmd grow" variant="secondary">
           <ButtonIcon><Undo2></Undo2></ButtonIcon>
@@ -537,7 +640,7 @@
       <div class="tut-sub">Build the robot (simplified demo)</div>
       <div class="tut-step-row">
         <Grab class="step-icon"></Grab>
-        <div class="step-text">Pinch a part</div>
+        <div id="build-step-part" class="step-text">Pinch a part</div>
       </div>
       <div class="tut-step-row">
         <Target class="step-icon"></Target>
@@ -556,6 +659,112 @@
       <div class="heading">Robot built!</div>
       <div class="body">Your robot drove its first path.</div>
       <Button id="menu-button-build-done" class="button-small" variant="secondary">
+        <ButtonLabel class="button-small-label">MENU</ButtonLabel>
+      </Button>
+    </div>
+  </div>
+  <div id="micro-view" class="view" style="display: none">
+    <div class="prog-head">
+      <div id="micro-step" class="stat-label">LEVEL 4  STEP 1/3</div>
+      <Button id="menu-button-micro" class="button-tiny" variant="secondary">
+        <ButtonLabel class="button-tiny-label">MENU</ButtonLabel>
+      </Button>
+    </div>
+    <div class="tut-sub">Simplified microcontroller model</div>
+    <div id="micro-msg" class="prog-instr">Wire the LED and sensor</div>
+    <div id="micro-wire" class="prog-col">
+      <div class="tut-step-row">
+        <Pointer class="step-icon"></Pointer>
+        <div id="micro-step-pins" class="step-text">Point + pinch the pins</div>
+      </div>
+      <div class="tut-step-row">
+        <Lightbulb class="step-icon"></Lightbulb>
+        <div class="step-text">LED + to D13, - to GND</div>
+      </div>
+      <div class="tut-step-row">
+        <Zap class="step-icon"></Zap>
+        <div class="step-text">VCC 5V, TRIG D7, ECHO D8</div>
+      </div>
+      <div class="row-buttons">
+        <Button id="micro-undo" class="cmd grow" variant="secondary">
+          <ButtonIcon><Undo2></Undo2></ButtonIcon>
+          <ButtonLabel class="cmd-label">UNDO</ButtonLabel>
+        </Button>
+        <Button id="micro-clear" class="cmd grow" variant="secondary">
+          <ButtonIcon><Trash2></Trash2></ButtonIcon>
+          <ButtonLabel class="cmd-label">CLEAR</ButtonLabel>
+        </Button>
+        <Button id="micro-power" class="cmd grow">
+          <ButtonIcon><Power></Power></ButtonIcon>
+          <ButtonLabel class="cmd-label">POWER</ButtonLabel>
+        </Button>
+      </div>
+    </div>
+    <div id="micro-prog" class="prog-col" style="display: none">
+      <div class="slots">
+        <div id="micro-slot-0" class="mslot"><div id="micro-slot-0-t" class="mslot-text"></div></div>
+        <div id="micro-slot-1" class="mslot"><div id="micro-slot-1-t" class="mslot-text"></div></div>
+        <div id="micro-slot-2" class="mslot"><div id="micro-slot-2-t" class="mslot-text"></div></div>
+        <div id="micro-slot-3" class="mslot"><div id="micro-slot-3-t" class="mslot-text"></div></div>
+      </div>
+      <div class="row-buttons">
+        <Button id="micro-b-if_near" class="cmd grow">
+          <ButtonLabel class="cmd-label micro-label">IF NEAR</ButtonLabel>
+        </Button>
+        <Button id="micro-b-led_on" class="cmd grow">
+          <ButtonLabel class="cmd-label micro-label">LED ON</ButtonLabel>
+        </Button>
+      </div>
+      <div class="row-buttons">
+        <Button id="micro-b-else" class="cmd grow">
+          <ButtonLabel class="cmd-label micro-label">ELSE</ButtonLabel>
+        </Button>
+        <Button id="micro-b-led_off" class="cmd grow">
+          <ButtonLabel class="cmd-label micro-label">LED OFF</ButtonLabel>
+        </Button>
+      </div>
+      <div class="row-buttons">
+        <Button id="micro-p-undo" class="cmd grow" variant="secondary">
+          <ButtonIcon><Undo2></Undo2></ButtonIcon>
+          <ButtonLabel class="cmd-label">UNDO</ButtonLabel>
+        </Button>
+        <Button id="micro-p-clear" class="cmd grow" variant="secondary">
+          <ButtonIcon><Trash2></Trash2></ButtonIcon>
+          <ButtonLabel class="cmd-label">CLEAR</ButtonLabel>
+        </Button>
+        <Button id="micro-run" class="cmd grow">
+          <ButtonIcon><Play></Play></ButtonIcon>
+          <ButtonLabel class="cmd-label">RUN</ButtonLabel>
+        </Button>
+      </div>
+    </div>
+    <div id="micro-test" class="prog-col" style="display: none">
+      <div id="micro-dist" class="step-text">Distance: 40 cm  LED: OFF</div>
+      <div class="tut-sub">DISTANCE (cm)</div>
+      <div class="row-buttons">
+        <Button id="micro-d-0" class="dist-button grow" variant="secondary">
+          <ButtonLabel id="micro-d-0-l" class="cmd-label">5</ButtonLabel>
+        </Button>
+        <Button id="micro-d-1" class="dist-button grow" variant="secondary">
+          <ButtonLabel id="micro-d-1-l" class="cmd-label">10</ButtonLabel>
+        </Button>
+        <Button id="micro-d-2" class="dist-button grow" variant="secondary">
+          <ButtonLabel id="micro-d-2-l" class="cmd-label">15</ButtonLabel>
+        </Button>
+      </div>
+      <div class="row-buttons">
+        <Button id="micro-d-3" class="dist-button grow" variant="secondary">
+          <ButtonLabel id="micro-d-3-l" class="cmd-label">25</ButtonLabel>
+        </Button>
+        <Button id="micro-d-4" class="dist-button grow" variant="secondary">
+          <ButtonLabel id="micro-d-4-l" class="cmd-label">40</ButtonLabel>
+        </Button>
+      </div>
+    </div>
+    <div id="micro-done" class="prog-col" style="display: none">
+      <div class="heading">Level complete!</div>
+      <div class="body">Your sensor controls the LED.</div>
+      <Button id="menu-button-micro-done" class="button-small" variant="secondary">
         <ButtonLabel class="button-small-label">MENU</ButtonLabel>
       </Button>
     </div>

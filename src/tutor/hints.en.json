@@ -1,13 +1,13 @@
 {
   "sort": {
     "WRONG_BIN": "That bin is for a different part. Match the colour and the shape outline.",
-    "OUT_OF_REACH": "The arm can't reach that far. Every robot has a workspace: the area it can reach.",
+    "OUT_OF_REACH": "Too far for the arm. Keep parts inside its reach.",
     "DROPPED_OFF_TABLE": "Oops, it fell off. Place parts gently inside the work area."
   },
   "program": {
     "HIT_WALL": "The robot hit the edge. Count the squares before you move forward.",
     "HIT_OBSTACLE": "Something is in the way. Try turning before you move forward.",
-    "MISSED_GOAL": "Close! The program ended before the star. Add the missing steps.",
+    "MISSED_GOAL": "Close! The program ended before the star, so add the missing steps.",
     "WRONG_TURN": "Left and right are from the robot's view. Look at where its eyes point.",
     "TOO_MANY_BLOCKS": "You did it! Can you use REPEAT to do it with fewer blocks?",
     "EMPTY_PROGRAM": "Add some blocks first, then press RUN."
@@ -20,5 +20,21 @@
     "LED_NOT_IN_LOOP": "The LED isn't in the loop yet. Wire it between the resistor and the battery.",
     "SWITCH_NOT_IN_LOOP": "Add the switch to the loop and turn it on to let the current flow.",
     "SWITCH_OFF": "Add the switch to the loop and turn it on to let the current flow."
+  },
+  "micro": {
+    "LED_WRONG_PIN": "The program switches pin D13. Wire the LED's long leg (+) to D13.",
+    "LED_REVERSED": "LEDs only work one way. The long leg (+) goes to D13 and the short leg to GND.",
+    "NO_GND": "Current needs a way back to the board. Connect the part's GND or short leg to a GND pin.",
+    "SENSOR_MISWIRED": "Each sensor pin has one job. VCC goes to 5V, TRIG to D7 and ECHO to D8.",
+    "SHORT_CIRCUIT": "That's a short circuit: 5V joined straight to GND. Power must go through a part first.",
+    "PROGRAM_INCOMPLETE": "A decision needs both branches. Use IF NEAR, an action, ELSE, then an action.",
+    "LOGIC_REVERSED": "Check what each branch does. LED ON belongs under IF NEAR, LED OFF under ELSE."
+  },
+  "build": {
+    "WRONG_SLOT": "That part belongs in another spot. Wheels go on the sides, motors next to them, the board in the middle."
+  },
+  "arm": {
+    "TARGET_UNREACHABLE": "The arm can't reach that point. Pick a target inside its workspace.",
+    "JOINT_LIMIT": "That joint can't bend any further. Try moving a different joint."
   }
 }

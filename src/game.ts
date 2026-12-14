@@ -16,11 +16,15 @@ import {
   PHASE_BUILD,
   PHASE_CIRCUIT,
   PHASE_MENU,
+  PHASE_MICRO,
+  MICRO_ENABLED,
   PHASE_PLAYING,
   PHASE_PROGRAM,
   PHASE_TUTORIAL,
 } from './nav.js';
 import { WEB } from './web/state.js';
+import { getLang, onLangChange, toggleLang } from './shell/i18n.js';
+import { modeText } from './web/mode-text.js';
 import { isLevelDone, markLevelDone } from './progress.js';
 import { MISTAKE, type Stars } from './core/events.js';
 import { sortStars } from './core/stars.js';
@@ -91,6 +95,7 @@ export class GameSystem extends createSystem({
   private state!: Entity;
   private ui: Record<string, UIElement | undefined> = {};
   private uiReady = false;
+  private langToggledAt = -Infinity;
   private scored = [false, false, false];
   private order = [0, 1, 2];
   private shownSeconds = -1;
@@ -134,9 +139,10 @@ export class GameSystem extends createSystem({
       'time-value', 'score-value', 'feedback', 'result-score', 'result-detail',
       'star-1', 'star-2', 'star-3',
       'howto-button', 'tutorial-view', 'skip-button',
-      'menu-view', 'level1-button', 'level2-button', 'level3-button', 'exit-button-menu',
+      'menu-view', 'level1-button', 'level2-button', 'level3-button', 'build-button', 'level4-button', 'level4-label', 'exit-button-menu', 'lang-button', 'lang-label',
+      'start-body', 'tut-hands', 'tut-grab', 'tut-press',
       'menu-button-start', 'menu-button-result', 'menu-button-play', 'next-level-button',
-      'program-view', 'circuit-view', 'build-view', 'tick-1', 'tick-2', 'tick-3',
+      'program-view', 'circuit-view', 'build-view', 'micro-view', 'tick-1', 'tick-2', 'tick-3', 'tick-3b',
     ]) {
       this.ui[id] = panel.getElementById(id) ?? undefined;
     }
@@ -164,6 +170,12 @@ export class GameSystem extends createSystem({
       'level3-button': () => {
         if (this.phase() === PHASE_MENU) this.startLevel(3);
       },
+      'build-button': () => {
+        if (this.phase() === PHASE_MENU) this.startLevel(4);
+      },
+      'level4-button': () => {
+        if (this.phase() === PHASE_MENU && MICRO_ENABLED) this.startLevel(5);
+      },
       'next-level-button': () => {
         if (this.phase() === PHASE_RESULT) this.startLevel(2);
       },
@@ -178,10 +190,18 @@ export class GameSystem extends createSystem({
       'menu-button-result': () => {
         if (this.phase() === PHASE_RESULT) this.toMenu();
       },
+      // Language switch (also on the start screen). Click and pointerdown both fire,
+      // so ignore the second event of the same press.
+      'lang-button': () => {
+        if (this.phase() !== PHASE_MENU || performance.now() - this.langToggledAt < 500) return;
+        this.langToggledAt = performance.now();
+        toggleLang();
+      },
       'exit-button-menu': () => {
         if (this.phase() !== PHASE_MENU) return;
         if (WEB.active) NAV.exitToStart();
-        else this.world.exitXR();
+        // The second event of the same press (click after pointerdown) must not call exitXR on the flat page.
+        else if (this.world.visibilityState.peek() !== VisibilityState.NonImmersive) this.world.exitXR();
       },
       'skip-button': () => {
         if (this.phase() !== PHASE_TUTORIAL) return;
@@ -195,6 +215,10 @@ export class GameSystem extends createSystem({
         this.cleanupFuncs.push(() => this.ui[id]?.removeEventListener(type, handler));
       }
     }
+    // The button names the OTHER language, in that language, so a pupil can find theirs.
+    const showLang = () => this.setText('lang-label', getLang() === 'en' ? 'KISWAHILI' : 'ENGLISH');
+    showLang();
+    this.cleanupFuncs.push(onLangChange(showLang));
     this.uiReady = true;
     NAV.toMenu = () => this.toMenu();
     NAV.startLevel = (level) => this.startLevel(level);
@@ -205,12 +229,14 @@ export class GameSystem extends createSystem({
   }
 
   /** Opens a level from the menu or a NEXT LEVEL button. */
-  startLevel(level: 1 | 2 | 3 | 4): void {
+  startLevel(level: 1 | 2 | 3 | 4 | 5): void {
     const phase = this.phase();
     if (phase === PHASE_PROGRAM) NAV.stopProgram();
     if (phase === PHASE_CIRCUIT) NAV.stopCircuit();
     if (phase === PHASE_BUILD) NAV.stopBuild();
+    if (phase === PHASE_MICRO) NAV.stopMicro();
     this.stopRound();
+    if (WEB.active) NAV.screen('level');
     if (level === 1) {
       setLabMode(this.world, 'sort');
       this.state.setValue(GameState, 'phase', PHASE_START);
@@ -219,11 +245,12 @@ export class GameSystem extends createSystem({
     }
     this.fitHeightToPlayer();
     setLabMode(this.world, 'program');
-    const next = level === 2 ? PHASE_PROGRAM : level === 3 ? PHASE_CIRCUIT : PHASE_BUILD;
+    const next = level === 2 ? PHASE_PROGRAM : level === 3 ? PHASE_CIRCUIT : level === 5 ? PHASE_MICRO : PHASE_BUILD;
     this.state.setValue(GameState, 'phase', next);
     this.showView(next);
     if (level === 2) NAV.startProgram();
     else if (level === 3) NAV.startCircuit();
+    else if (level === 5) NAV.startMicro();
     else NAV.startBuild();
   }
 
@@ -245,13 +272,19 @@ export class GameSystem extends createSystem({
     if (phase === PHASE_PROGRAM) NAV.stopProgram();
     if (phase === PHASE_CIRCUIT) NAV.stopCircuit();
     if (phase === PHASE_BUILD) NAV.stopBuild();
+    if (phase === PHASE_MICRO) NAV.stopMicro();
     this.stopRound();
     setLabMode(this.world, 'sort');
     this.state.setValue(GameState, 'phase', PHASE_MENU);
     this.showView(PHASE_MENU);
-    for (const level of [1, 2, 3] as const) {
-      this.ui[`tick-${level}`]?.setProperties({ display: isLevelDone(level) ? 'flex' : 'none' });
+    if (WEB.active) NAV.screen('menu');
+    // Menu ticks: Light it up (3a) and Build the robot (3b) are separate buttons now.
+    const ticks = [['tick-1', 1], ['tick-2', 2], ['tick-3', '3a'], ['tick-3b', '3b']] as const;
+    for (const [id, level] of ticks) {
+      this.ui[id]?.setProperties({ display: isLevelDone(level) ? 'flex' : 'none' });
     }
+    this.ui['level4-button']?.setProperties({ display: 'flex' });
+    if (!MICRO_ENABLED) this.ui['level4-label']?.setProperties({ text: '4  COMING SOON' });
   }
 
   private phase(): number {
@@ -259,6 +292,11 @@ export class GameSystem extends createSystem({
   }
 
   private showView(phase: number): void {
+    // Hands or mouse/touch wording; the mode can change between visits to the start screen.
+    this.setText('start-body', modeText('sortStart'));
+    this.setText('tut-hands', modeText('tutHands'));
+    this.setText('tut-grab', modeText('tutGrab'));
+    this.setText('tut-press', modeText('tutPress'));
     this.ui['start-view']?.setProperties({ display: phase === PHASE_START ? 'flex' : 'none' });
     this.ui['play-view']?.setProperties({ display: phase === PHASE_PLAYING ? 'flex' : 'none' });
     this.ui['result-view']?.setProperties({ display: phase === PHASE_RESULT ? 'flex' : 'none' });
@@ -267,6 +305,7 @@ export class GameSystem extends createSystem({
     this.ui['program-view']?.setProperties({ display: phase === PHASE_PROGRAM ? 'flex' : 'none' });
     this.ui['circuit-view']?.setProperties({ display: phase === PHASE_CIRCUIT ? 'flex' : 'none' });
     this.ui['build-view']?.setProperties({ display: phase === PHASE_BUILD ? 'flex' : 'none' });
+    this.ui['micro-view']?.setProperties({ display: phase === PHASE_MICRO ? 'flex' : 'none' });
   }
 
   fitHeightToPlayer(): void {
@@ -308,7 +347,7 @@ export class GameSystem extends createSystem({
     this.startHint();
     this.setText('time-value', String(ROUND_SECONDS));
     this.setText('score-value', '0');
-    this.setText('feedback', 'Pinch the glowing part!');
+    this.setText('feedback', modeText('sortFeedback'));
     this.showView(PHASE_PLAYING);
     learning.start('sort', 0, modeOf(this.world));
   }
