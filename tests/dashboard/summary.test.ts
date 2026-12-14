@@ -81,7 +81,7 @@ describe('summarizeClass', () => {
   });
 
   it('is empty for no rows, and skips unknown activities', () => {
-    expect(summarizeClass([])).toEqual({ activities: ['sort', 'program', 'circuit'], students: [], topMistakes: [], rowCount: 0 });
+    expect(summarizeClass([])).toEqual({ activities: ['sort', 'program', 'circuit'], students: [], topMistakes: [], concepts: [], rowCount: 0 });
     expect(summarizeClass([{ ...done('A', 'sort', 3, 1), activity: 'chess' as never }]).students).toEqual([]);
   });
 });
@@ -107,5 +107,32 @@ describe('formatting', () => {
     expect(formatEat('2026-11-19T22:30:00Z')).toBe('20 Nov, 01:30'); // crosses midnight in EAT
     expect(formatEat(null)).toBe('');
     expect(formatEat('nope')).toBe('');
+  });
+});
+
+describe('concepts to reteach', () => {
+  it('ranks concepts by how many students hit them, with counts', () => {
+    const s = summarizeClass([
+      oops('Amani', 'circuit', 'LED_REVERSED'),
+      oops('Amani', 'circuit', 'LED_REVERSED'),
+      oops('Baraka', 'micro', 'LED_REVERSED'), // Level 4 polarity counts with Level 3
+      oops('Chebet', 'circuit', 'LED_REVERSED'),
+      oops('Amani', 'program', 'HIT_WALL'),
+      oops('Amani', 'program', 'MISSED_GOAL'), // same concept, same student: counted once as a student
+      oops('Baraka', 'program', 'HIT_WALL'),
+      oops('Chebet', 'circuit', 'NO_RESISTOR'),
+      oops('Chebet', 'circuit', 'NO_RESISTOR'),
+      oops('Chebet', 'circuit', 'NO_RESISTOR'),
+    ]);
+    expect(s.concepts).toEqual([
+      { concept: 'polarity', name: 'Polarity', students: 3, mistakes: 4 },
+      { concept: 'sequencing', name: 'Sequencing and counting', students: 2, mistakes: 3 },
+      { concept: 'current_limiting', name: 'Current limiting', students: 1, mistakes: 3 },
+    ]);
+  });
+
+  it('ignores completions and unknown codes; empty when there are no mistakes', () => {
+    expect(summarizeClass([done('Zawadi', 'sort', 3, 40)]).concepts).toEqual([]);
+    expect(summarizeClass([oops('Zawadi', 'sort', 'NOT_A_CODE')]).concepts).toEqual([]);
   });
 });
