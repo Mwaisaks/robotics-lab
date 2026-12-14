@@ -76,7 +76,7 @@ Everything after the Hackfest tags was built on 12 Dec 2026 for the Silicon Vall
 
 - **Headset mode** (Meta Quest, hands only, passthrough) and **browser mode** (mouse or touch) run the same code and the same rules.
 - **Robo** works offline with its built-in hints (all 24 mistake codes, English and Kiswahili); AI hints need a connection and are English only for now.
-- **Kiswahili**: Robo shows only the built-in Kiswahili hints (AI Kiswahili is off until a native-speaker review). The 3D level panels are still English.
+- **Kiswahili**: the start screen and Robo's hints are in Kiswahili (built-in hints only; AI Kiswahili is off until a native-speaker review). The 3D level panels keep technical terms such as FORWARD, RUN, LED and GND in English on purpose: they are the words students meet on real kits, datasheets and code.
 - **Privacy:** students enter a nickname and a class code only; no real names, photos or accounts.
 
 ### Known limits

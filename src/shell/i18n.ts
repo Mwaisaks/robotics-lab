@@ -25,7 +25,7 @@ export const STRINGS = {
   },
   sw: {
     'start.title': 'Robotics Lab',
-    'start.subtitle': 'Jifunze roboti kwa vitendo',
+    'start.subtitle': 'Jifunze roboti kwa kufanya',
     'start.browser': 'CHEZA KWENYE KIVINJARI',
     'start.vr': 'INGIA VR',
     'robo.name': 'Robo',

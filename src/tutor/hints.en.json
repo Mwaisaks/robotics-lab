@@ -1,7 +1,7 @@
 {
   "sort": {
     "WRONG_BIN": "That bin is for a different part. Match the colour and the shape outline.",
-    "OUT_OF_REACH": "The arm can't reach that far. Every robot has a workspace: the area it can reach.",
+    "OUT_OF_REACH": "Too far for the arm. Keep parts inside its reach.",
     "DROPPED_OFF_TABLE": "Oops, it fell off. Place parts gently inside the work area."
   },
   "program": {

@@ -336,7 +336,7 @@
 </style>
 <Panel class="panel-root">
   <div id="menu-view" class="view">
-    <div class="eyebrow">ROBOT ARM LAB</div>
+    <div class="eyebrow">ROBOTICS LAB</div>
     <div class="heading">Choose a level</div>
     <div class="group">BEGINNER</div>
     <div class="row-buttons">
@@ -375,7 +375,7 @@
     </div>
   </div>
   <div id="start-view" class="view" style="display: none">
-    <div class="eyebrow">ROBOT ARM LAB</div>
+    <div class="eyebrow">ROBOTICS LAB</div>
     <div class="heading">Sort the parts</div>
     <div id="start-body" class="body">Pinch a part. Drop it on its color.</div>
     <Button id="start-button" class="button">
