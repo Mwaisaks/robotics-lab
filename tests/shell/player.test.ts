@@ -22,6 +22,7 @@ function memory(): Storage & { data: Map<string, string> } {
 describe('class code and nickname', () => {
   it('upper-cases and trims class codes (4-8 letters/digits, like the server), rejects bad ones', () => {
     expect(cleanClassCode('  mks7b ')).toBe('MKS7B');
+    expect(cleanClassCode('test01')).toBe(cleanClassCode('TEST01')); // F7: one class
     expect(cleanClassCode('abc')).toBeNull();
     expect(cleanClassCode('NINECHARS')).toBeNull();
     expect(cleanClassCode('MKS-7B')).toBeNull();

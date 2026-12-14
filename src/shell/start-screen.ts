@@ -119,6 +119,12 @@ export function setupStartScreen(world: World, options: StartScreenOptions = {})
   joinTitle.textContent = t('join.title');
   const [classLabel, classInput] = field('join-class', t('join.class'), 8);
   classInput.autocapitalize = 'characters';
+  // Show the code in capitals as it is typed: "test01" and "TEST01" are the same class (F7).
+  classInput.addEventListener('input', () => {
+    const { selectionStart, selectionEnd } = classInput;
+    classInput.value = classInput.value.toUpperCase();
+    classInput.setSelectionRange(selectionStart, selectionEnd);
+  });
   const [nickLabel, nickInput] = field('join-nickname', t('join.nickname'), 16);
   const privacy = document.createElement('p');
   privacy.textContent = t('join.privacy');
