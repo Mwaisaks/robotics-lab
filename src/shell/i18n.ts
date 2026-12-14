@@ -22,6 +22,8 @@ export const STRINGS = {
     'join.change': 'Change',
     'join.asGuest': 'Playing as guest',
     'lang.label': 'Language',
+    'prog.turn': 'TURN',
+    'prog.turnTip': 'TURN changes direction; FORWARD moves.',
   },
   sw: {
     'start.title': 'Robotics Lab',
@@ -40,6 +42,8 @@ export const STRINGS = {
     'join.change': 'Badilisha',
     'join.asGuest': 'Unacheza kama mgeni',
     'lang.label': 'Lugha',
+    'prog.turn': 'GEUKA',
+    'prog.turnTip': 'GEUKA hubadilisha uelekeo; FORWARD husogeza.',
   },
 } as const satisfies Record<Lang, Record<string, string>>;
 
