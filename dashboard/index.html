@@ -94,6 +94,13 @@
       .none { color: var(--muted); }
       ol.mistakes { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
       ol.mistakes li { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+      ol.concepts { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 8px; }
+      ol.concepts li { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 8px 12px;
+        background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
+      .concept-name { font-weight: 800; }
+      .concept-bar { grid-column: 1 / -1; height: 10px; border-radius: 5px; background: var(--line); overflow: hidden; }
+      .concept-bar span { display: block; height: 100%; background: var(--star); }
+      .concept-count { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
       .code { font-weight: 800; font-size: 1.05em; }
       .count { color: var(--muted); }
       .meaning { margin: 6px 0 0; }
@@ -125,6 +132,11 @@
             <tbody id="body"></tbody>
           </table>
         </div>
+
+        <h2>Concepts to reteach</h2>
+        <p class="sub">What the mistakes reveal: each concept and how many students hit it.</p>
+        <ol id="concepts" class="concepts"></ol>
+        <p id="no-concepts" class="none" hidden>No mistakes recorded yet.</p>
 
         <h2>Top 3 mistakes in this class</h2>
         <ol id="mistakes" class="mistakes"></ol>

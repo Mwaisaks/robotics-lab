@@ -2,6 +2,7 @@
  * Teacher dashboard: turn a class's `events` rows into the table and the top
  * mistakes. Pure: no DOM or network, so it is unit-tested (tests/dashboard).
  */
+import { conceptName, conceptOf, type ConceptId } from '../src/core/concepts.js';
 import { MISTAKE_CODES, type ActivityId } from '../src/core/events.js';
 import { builtinHint } from '../src/tutor/hints.js';
 
@@ -42,10 +43,20 @@ export interface TopMistake {
   meaning: string;
 }
 
+/** A concept students struggled with: how many different students hit it, and how often. */
+export interface ConceptToReteach {
+  concept: ConceptId;
+  name: string;
+  students: number;
+  mistakes: number;
+}
+
 export interface ClassSummary {
   activities: ActivityId[];
   students: StudentRow[];
   topMistakes: TopMistake[];
+  /** All concepts behind this class's mistakes, most students first. */
+  concepts: ConceptToReteach[];
   rowCount: number;
 }
 
@@ -68,6 +79,7 @@ export function summarizeClass(rows: readonly ClassRow[]): ClassSummary {
   const students = new Map<string, StudentRow>();
   const mistakes = new Map<string, { activity: ActivityId; code: string; count: number; who: Set<string> }>();
   const played = new Set<ActivityId>();
+  const concepts = new Map<ConceptId, { mistakes: number; who: Set<string> }>();
 
   for (const r of rows) {
     if (!ALL.includes(r.activity)) continue;
@@ -87,6 +99,13 @@ export function summarizeClass(rows: readonly ClassRow[]): ClassSummary {
       m.count++;
       m.who.add(r.nickname);
       mistakes.set(key, m);
+      const concept = conceptOf(r.activity, r.code);
+      if (concept) {
+        const c = concepts.get(concept) ?? { mistakes: 0, who: new Set<string>() };
+        c.mistakes++;
+        c.who.add(r.nickname);
+        concepts.set(concept, c);
+      }
     }
   }
 
@@ -99,6 +118,10 @@ export function summarizeClass(rows: readonly ClassRow[]): ClassSummary {
     activities: ALL.filter((a) => LEVELS.includes(a) || played.has(a)),
     students: [...students.values()].sort((a, b) => a.nickname.localeCompare(b.nickname, 'en', { sensitivity: 'base' })),
     topMistakes,
+    // Ranked by how many students hit the concept (a class-wide gap), then by how often.
+    concepts: [...concepts.entries()]
+      .map(([concept, c]) => ({ concept, name: conceptName(concept, 'en'), students: c.who.size, mistakes: c.mistakes }))
+      .sort((a, b) => b.students - a.students || b.mistakes - a.mistakes || a.name.localeCompare(b.name)),
     rowCount: rows.length,
   };
 }

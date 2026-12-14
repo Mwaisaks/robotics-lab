@@ -19,6 +19,8 @@ const body = $('body');
 const studentsTitle = $('students-title');
 const mistakesEl = $('mistakes');
 const noMistakes = $('no-mistakes');
+const conceptsEl = $('concepts');
+const noConcepts = $('no-concepts');
 
 let current = '';
 let timer: ReturnType<typeof setInterval> | undefined;
@@ -66,6 +68,26 @@ function render(s: ClassSummary, code: string): void {
       return tr;
     }),
   );
+
+  // Concepts to reteach: "Polarity: 6 students", bar = share of the class.
+  const classSize = Math.max(1, s.students.length);
+  conceptsEl.replaceChildren(
+    ...s.concepts.map((c) => {
+      const li = el('li');
+      const bar = el('div', '', 'concept-bar');
+      const fill = el('span');
+      fill.style.width = `${Math.round((100 * c.students) / classSize)}%`;
+      bar.append(fill);
+      bar.setAttribute('aria-hidden', 'true');
+      li.append(
+        el('span', `${c.name}: ${c.students} ${c.students === 1 ? 'student' : 'students'}`, 'concept-name'),
+        el('span', `${c.mistakes} ${c.mistakes === 1 ? 'mistake' : 'mistakes'}`, 'concept-count'),
+        bar,
+      );
+      return li;
+    }),
+  );
+  noConcepts.hidden = s.concepts.length > 0;
 
   mistakesEl.replaceChildren(
     ...s.topMistakes.map((m) => {
