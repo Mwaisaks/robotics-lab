@@ -58,8 +58,7 @@ describe('reportRun()', () => {
     seen = [];
     runAndReport(program(0, [F]));
     expect(types()).toEqual(['action', 'mistake']);
-    expect(seen[1]).toMatchObject({ code: 'MISSED_GOAL' });
-    expect(seen[1]).not.toHaveProperty('detail');
+    expect(seen[1]).toMatchObject({ code: 'MISSED_GOAL', detail: 'missed:2,0' }); // where the star is (F6)
     expect(tracker.current).toBe('program');
   });
 
