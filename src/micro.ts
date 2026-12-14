@@ -27,6 +27,9 @@ import type { ActivityId, MistakeCode } from './core/events.js';
 import { mistakeStars } from './core/stars.js';
 import { learning, modeOf } from './learning.js';
 import { modeText } from './web/mode-text.js';
+import { WEB } from './web/state.js';
+import { tapRadii } from './web/tap-math.js';
+import { addTapProxy, createSelectRing, showTapProxies, updateSelectRing } from './web/tap-targets.js';
 import {
   checkWiring,
   LED_A,
@@ -148,6 +151,8 @@ type UIElement = NonNullable<ReturnType<UIKitMLAsset['getElementById']>>;
 
 // Shared geometry and materials (module level, reused across visits).
 const termGeo = new SphereGeometry(TERM_R, 12, 8);
+/** Invisible tap area per pin in browser mode (F1): up to 3.5 cm, never overlapping a neighbour. */
+const TAP_R = tapRadii(TERM_POS, TERM_R, 0.035);
 const wireMats = WIRE_COLORS.map((color) => new MeshStandardMaterial({ color, roughness: 0.5 }));
 const blackMat = new MeshStandardMaterial({ color: 0x15171c, roughness: 0.6 });
 const metalMat = new MeshStandardMaterial({ color: METAL, roughness: 0.3, metalness: 0.6 });
@@ -229,6 +234,10 @@ export class MicroSystem extends createSystem({
   private wireRoot?: Group;
   private termMats: MeshStandardMaterial[] = [];
   private termMeshes: Mesh[] = [];
+  /** Browser-mode touch aids (F1): invisible bigger tap areas + a ring under the selected pin. */
+  private tapProxies: Mesh[] = [];
+  private proxiesOn = false;
+  private selectRing?: Mesh;
   private wires: [number, number][] = [];
   private wireMeshes: Mesh[] = [];
   private selected = -1;
@@ -394,6 +403,9 @@ export class MicroSystem extends createSystem({
     this.wireRoot = undefined;
     this.wireMeshes.length = 0;
     this.termMeshes.length = 0;
+    this.tapProxies.length = 0;
+    this.proxiesOn = false;
+    this.selectRing = undefined;
     this.termMats.length = 0;
     this.ledGroup = undefined;
     this.sensorEye = undefined;
@@ -489,6 +501,7 @@ export class MicroSystem extends createSystem({
       mesh.position.set(x, TERM_Y + (id <= PIN_D8 ? 0.004 : 0), z);
       mesh.name = `Micro terminal ${id}`;
       root.add(mesh);
+      addTapProxy(mesh, TAP_R[id] ?? TERM_R, this.tapProxies);
       const e = this.world.createTransformEntity(mesh, rootEntity);
       e.addComponent(CircuitTap, { id });
       e.addComponent(RayInteractable);
@@ -496,6 +509,9 @@ export class MicroSystem extends createSystem({
       this.termMats[id] = m;
       this.termMeshes[id] = mesh;
     });
+
+    this.selectRing = createSelectRing(0.017, 0.024);
+    root.add(this.selectRing);
 
     const wireRoot = new Group();
     root.add(wireRoot);
@@ -664,10 +680,21 @@ export class MicroSystem extends createSystem({
     this.finishIn = 1.2;
   }
 
+  /** Browser mode only: bigger tap areas and the ring under the selected pin. Headset unchanged. */
+  private updateTouchAids(): void {
+    const web = WEB.active && this.world.visibilityState.peek() === VisibilityState.NonImmersive;
+    if (web !== this.proxiesOn) {
+      this.proxiesOn = web;
+      showTapProxies(this.tapProxies, web);
+    }
+    updateSelectRing(this.selectRing, this.selected >= 0 ? this.termMeshes[this.selected] : undefined, web, this.time);
+  }
+
   update(delta: number): void {
     if (!this.uiReady) this.wireUI();
     if (this.phase() !== PHASE_MICRO) return;
     this.time += delta;
+    this.updateTouchAids();
     if (this.finishIn >= 0) {
       this.finishIn -= delta;
       if (this.finishIn < 0) {

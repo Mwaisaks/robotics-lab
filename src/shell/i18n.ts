@@ -22,6 +22,8 @@ export const STRINGS = {
     'join.change': 'Change',
     'join.asGuest': 'Playing as guest',
     'lang.label': 'Language',
+    'zoom.in': 'ZOOM IN',
+    'zoom.out': 'ZOOM OUT',
   },
   sw: {
     'start.title': 'Robotics Lab',
@@ -40,6 +42,8 @@ export const STRINGS = {
     'join.change': 'Badilisha',
     'join.asGuest': 'Unacheza kama mgeni',
     'lang.label': 'Lugha',
+    'zoom.in': 'KUZA',
+    'zoom.out': 'PUNGUZA',
   },
 } as const satisfies Record<Lang, Record<string, string>>;
 

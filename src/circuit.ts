@@ -17,6 +17,7 @@ import {
   SphereGeometry,
   UIKitMLAsset,
   Vector3,
+  VisibilityState,
 } from '@iwsdk/core';
 import { CircuitTap, GameState } from './lab-components.js';
 import { ARM_SIGNAL, LAYOUT, placeGamePanel, toWorld } from './lab.js';
@@ -27,6 +28,9 @@ import { MISTAKE, type MistakeCode } from './core/events.js';
 import { mistakeStars } from './core/stars.js';
 import { learning, modeOf } from './learning.js';
 import { modeText } from './web/mode-text.js';
+import { WEB } from './web/state.js';
+import { tapRadii } from './web/tap-math.js';
+import { addTapProxy, createSelectRing, showTapProxies, updateSelectRing } from './web/tap-targets.js';
 
 /**
  * Level 3, "Light it up": a simplified circuit model on the mat. Pinch one terminal,
@@ -65,6 +69,8 @@ const SELECTED = 0xffe14d;
 type UIElement = NonNullable<ReturnType<UIKitMLAsset['getElementById']>>;
 
 const termGeo = new SphereGeometry(TERM_R, 14, 10);
+/** Invisible tap area per pin in browser mode (F1): up to 3.5 cm, never overlapping a neighbour. */
+const TAP_R = tapRadii(TERM_POS, TERM_R, 0.035);
 const wireMats = WIRE_COLORS.map((color) => new MeshStandardMaterial({ color, roughness: 0.5 }));
 
 /** Label texture `width` px wide (64 tall). The font shrinks if needed so the text never gets cut off. */
@@ -98,6 +104,10 @@ export class CircuitSystem extends createSystem({
   private wireRoot?: Group;
   private termMats: MeshStandardMaterial[] = [];
   private termMeshes: Mesh[] = [];
+  /** Browser-mode touch aids (F1): invisible bigger tap areas + a ring under the selected pin. */
+  private tapProxies: Mesh[] = [];
+  private proxiesOn = false;
+  private selectRing?: Mesh;
   private wires: [number, number][] = [];
   private wireMeshes: Mesh[] = [];
   private selected = -1;
@@ -204,6 +214,9 @@ export class CircuitSystem extends createSystem({
     this.wireRoot = undefined;
     this.wireMeshes.length = 0;
     this.termMeshes.length = 0;
+    this.tapProxies.length = 0;
+    this.proxiesOn = false;
+    this.selectRing = undefined;
     this.termMats.length = 0;
   }
 
@@ -303,6 +316,7 @@ export class CircuitSystem extends createSystem({
       mesh.position.set(x, TERM_Y, z);
       mesh.name = `Terminal ${id}`;
       root.add(mesh);
+      addTapProxy(mesh, TAP_R[id] ?? TERM_R, this.tapProxies);
       const e = this.world.createTransformEntity(mesh, rootEntity);
       e.addComponent(CircuitTap, { id });
       e.addComponent(RayInteractable);
@@ -310,6 +324,9 @@ export class CircuitSystem extends createSystem({
       this.termMats[id] = m;
       this.termMeshes[id] = mesh;
     });
+
+    this.selectRing = createSelectRing(0.026, 0.034);
+    root.add(this.selectRing);
 
     const wireRoot = new Group();
     root.add(wireRoot);
@@ -498,10 +515,21 @@ export class CircuitSystem extends createSystem({
     playSfx('end');
   }
 
+  /** Browser mode only: bigger tap areas and the ring under the selected pin. Headset unchanged. */
+  private updateTouchAids(): void {
+    const web = WEB.active && this.world.visibilityState.peek() === VisibilityState.NonImmersive;
+    if (web !== this.proxiesOn) {
+      this.proxiesOn = web;
+      showTapProxies(this.tapProxies, web);
+    }
+    updateSelectRing(this.selectRing, this.selected >= 0 ? this.termMeshes[this.selected] : undefined, web, this.time);
+  }
+
   update(delta: number): void {
     if (!this.uiReady) this.wireUI();
     if (this.phase() !== PHASE_CIRCUIT) return;
     this.time += delta;
+    this.updateTouchAids();
     if (this.glow > 0 && this.bulbMat) {
       this.glow = Math.min(1, this.glow + delta * 2);
       this.bulbMat.emissiveIntensity = this.glow * (3 + 0.6 * Math.sin(this.time * 6));
