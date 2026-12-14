@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { approach, clampFocus, createDoubleTap, tapRadii } from '../../src/web/tap-math.js';
+import { approach, clampFocus, clampZoom, createDoubleTap, panFocus, tapRadii, ZOOM_MAX_IN } from '../../src/web/tap-math.js';
 
 describe('tap areas (F1)', () => {
   it('grows pins up to the max when they are far apart', () => {
@@ -54,5 +54,31 @@ describe('zoom focus', () => {
     expect(v).toBeGreaterThan(0);
     expect(v).toBeLessThan(1);
     expect(approach(0, 1, 10)).toBeCloseTo(1);
+  });
+});
+
+describe('pinch zoom and two-finger pan limits', () => {
+  it('zoom stays between the closest view and the full view', () => {
+    expect(clampZoom(0.1)).toBe(ZOOM_MAX_IN);
+    expect(clampZoom(3)).toBe(1); // pinching out never goes past the full bench view
+    expect(clampZoom(0.6)).toBe(0.6);
+    expect(clampZoom(NaN)).toBe(1);
+  });
+
+  it('the bench follows the fingers: drag right moves the focus left', () => {
+    const [x, z] = panFocus([0, 0], 100, 0, 0.001, Math.PI / 2, 0.45, 0.25);
+    expect(x).toBeCloseTo(-0.1);
+    expect(z).toBeCloseTo(0);
+  });
+
+  it('screen y pans the table depth, stretched by the camera pitch', () => {
+    const [, z] = panFocus([0, 0], 0, 50, 0.001, Math.PI / 6, 0.45, 0.25); // sin(30 deg) = 0.5
+    expect(z).toBeCloseTo(-0.1);
+  });
+
+  it('panning can never lose the bench', () => {
+    const [x, z] = panFocus([0, 0], -100000, 100000, 0.001, 1, 0.45, 0.25);
+    expect(x).toBeCloseTo(0.37);
+    expect(z).toBeCloseTo(-0.17);
   });
 });
