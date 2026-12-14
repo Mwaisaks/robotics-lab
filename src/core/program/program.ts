@@ -4,6 +4,7 @@
  * emit LearningEvents from `ProgramState.lastRun` (until src/core/events.ts lands).
  */
 import { programStars } from '../stars.js';
+import { encodeFacts, runFacts } from './run-facts.js';
 import { CHALLENGES, GRID_SIZE, MAX_BLOCKS, type Challenge, type Dir, type Pose } from './challenges.js';
 
 export type Move = 'fwd' | 'back' | 'left' | 'right';
@@ -146,7 +147,9 @@ function run(state: ProgramState): ProgramState {
   } else if (simulate(ch, swapTurns(state.blocks)).outcome === 'solved') {
     mistake = { code: 'WRONG_TURN', detail: result.outcome };
   } else {
-    mistake = { code: result.outcome };
+    // Say how far / which way the star is, or which block bumped (run-facts.ts).
+    const facts = runFacts(ch, result);
+    mistake = facts ? { code: result.outcome, detail: encodeFacts(facts) } : { code: result.outcome };
   }
 
   return {

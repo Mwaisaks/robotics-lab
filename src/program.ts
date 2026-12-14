@@ -23,6 +23,9 @@ import { CHALLENGES, GRID_SIZE as GRID, MAX_BLOCKS } from './core/program/challe
 import { programActivity, type Block, type ProgramState, type Step } from './core/program/program.js';
 import { reportRun } from './core/program/report.js';
 import { learning, modeOf } from './learning.js';
+import { createPressGate } from './core/press-gate.js';
+import { shouldShowTurnTip } from './core/program/turn-tip.js';
+import { onLangChange, t } from './shell/i18n.js';
 
 /**
  * Level 2, "Program the robot" (spec: docs/activities/program.md). The rules live in
@@ -45,6 +48,8 @@ const TILE = 0.06;
 const GRID_X0 = -0.23;
 const GRID_Z0 = -0.1;
 const STEP_SECONDS = 0.45;
+/** Headset duplicate-press window (ms): close to the old 350 ms, which worked on the Quest. */
+const XR_MIN_GAP_MS = 300;
 const MAX_OBSTACLES = Math.max(...CHALLENGES.map((c) => c.obstacles.length));
 
 /** Directions (as in the core): 0 = away from the player (-Z), 1 = right (+X), 2 = toward player, 3 = left. */
@@ -78,6 +83,17 @@ const obstacleGeo = new BoxGeometry(TILE * 0.8, 0.03, TILE * 0.8);
 const wheelMat = new MeshStandardMaterial({ color: 0x30343c, roughness: 0.8 });
 const eyeMat = new MeshStandardMaterial({ color: 0x9be7ff, emissive: 0x4fc3f7, emissiveIntensity: 1.2 });
 const starMat = new MeshBasicMaterial({ color: 0xf5c542 });
+const arrowMat = new MeshBasicMaterial({ color: 0x1c1d20 }); // dark on the orange top: high contrast
+/** Flat triangle lying on the robot's top, tip toward local -Z (its front). */
+const arrowGeo = (() => {
+  const shape = new Shape();
+  shape.moveTo(0, 0.034);
+  shape.lineTo(-0.014, 0.002);
+  shape.lineTo(0, 0.009);
+  shape.lineTo(0.014, 0.002);
+  shape.closePath();
+  return new ShapeGeometry(shape).rotateX(-Math.PI / 2);
+})();
 
 function starGeometry(outer: number, inner: number): ShapeGeometry {
   const shape = new Shape();
@@ -121,9 +137,10 @@ export class ProgramSystem extends createSystem({
 }) {
   private ui: Record<string, UIElement | undefined> = {};
   private uiReady = false;
-  private lastPress: Record<string, number> = {};
-  /** Ignore presses until this time: the poke that opened the view must not add a block. */
-  private readyAt = 0;
+  /** Which presses count (src/core/press-gate.ts); opened per challenge so the opening poke adds nothing. */
+  private gate = createPressGate();
+  /** The one-time "TURN changes direction" tip has been shown (this session). */
+  private turnTipShown = false;
   private challenge = 0;
   /** Core state (blocks, tries, stars, last run). */
   private state: ProgramState = programActivity.init(0);
@@ -153,6 +170,15 @@ export class ProgramSystem extends createSystem({
   init(): void {
     NAV.startProgram = () => this.start();
     NAV.stopProgram = () => this.stop();
+    // Browser: a finger lifted anywhere ends the press, even if it slid off the button.
+    const canvas = this.renderer.domElement;
+    const lifted = () => this.gate.upAll();
+    canvas.addEventListener('pointerup', lifted);
+    canvas.addEventListener('pointercancel', lifted);
+    this.cleanupFuncs.push(
+      () => canvas.removeEventListener('pointerup', lifted),
+      () => canvas.removeEventListener('pointercancel', lifted),
+    );
   }
 
   private phase(): number {
@@ -162,19 +188,22 @@ export class ProgramSystem extends createSystem({
 
   /**
    * Buttons act on pointerdown only: one event per poke or pinch (a poke also fires
-   * click on release, which would add every block twice). Repeats within 0.35 s ignored.
+   * click on release, which would add every block twice). The press gate keeps one
+   * press = one block but lets two quick separate taps add two (phone test F4).
    */
   private bind(id: string, fn: () => void): void {
-    const handler = () => {
+    const down = () => {
       if (this.phase() !== PHASE_PROGRAM) return;
-      const now = performance.now();
-      if (now < this.readyAt) return;
-      if (now - (this.lastPress[id] ?? 0) < 350) return;
-      this.lastPress[id] = now;
+      // Headset: fingertip pokes can bounce, so keep a longer duplicate window there.
+      const minGap = modeOf(this.world) === 'xr' ? XR_MIN_GAP_MS : undefined;
+      if (!this.gate.down(id, performance.now(), minGap)) return;
       fn();
     };
-    this.ui[id]?.addEventListener('pointerdown', handler);
-    this.cleanupFuncs.push(() => this.ui[id]?.removeEventListener('pointerdown', handler));
+    const up = () => this.gate.up(id);
+    for (const [type, handler] of [['pointerdown', down], ['pointerup', up], ['pointercancel', up]] as const) {
+      this.ui[id]?.addEventListener(type, handler);
+      this.cleanupFuncs.push(() => this.ui[id]?.removeEventListener(type, handler));
+    }
   }
 
   private wireUI(): boolean {
@@ -185,6 +214,7 @@ export class ProgramSystem extends createSystem({
       'prog-title', 'prog-instr', 'prog-edit', 'prog-done', 'done-title', 'done-text',
       'next-button', 'next-label', 'menu-button-done', 'menu-button-prog', 'prog-undo', 'prog-clear', 'prog-run',
       ...CMDS.map((c) => `cmd-${c}`),
+      'cmd-left-label', 'cmd-right-label',
     ];
     for (let i = 0; i < MAX_BLOCKS; i++) {
       ids.push(`slot-${i}`, `slot-${i}-n`);
@@ -212,6 +242,12 @@ export class ProgramSystem extends createSystem({
     });
     this.bind('menu-button-done', () => NAV.toMenu());
     this.bind('menu-button-prog', () => NAV.toMenu());
+    // TURN labels follow the language (the arrow icons say which way).
+    const turnLabels = () => {
+      for (const id of ['cmd-left-label', 'cmd-right-label']) this.ui[id]?.setProperties({ text: t('prog.turn') });
+    };
+    turnLabels();
+    this.cleanupFuncs.push(onLangChange(turnLabels));
     this.uiReady = true;
     return true;
   }
@@ -278,6 +314,10 @@ export class ProgramSystem extends createSystem({
       eye.position.set(x, 0.026, -0.026);
       robot.add(eye);
     }
+    // Facing arrow on top, pointing where FORWARD goes (phone test F5: turns are turn-in-place).
+    const arrow = new Mesh(arrowGeo, arrowMat);
+    arrow.position.y = 0.0445;
+    robot.add(arrow);
     robot.scale.setScalar(0.85); // fits a 6 cm tile
     root.add(robot);
     this.robot = robot;
@@ -299,7 +339,7 @@ export class ProgramSystem extends createSystem({
 
   private loadChallenge(i: number): void {
     this.challenge = i;
-    this.readyAt = performance.now() + 600;
+    this.gate.open(performance.now(), 600);
     const ch = CHALLENGES[i];
     this.state = programActivity.init(i);
     this.ui['prog-title']?.setProperties({ text: `CHALLENGE ${i + 1}/${CHALLENGES.length}` });
@@ -353,6 +393,10 @@ export class ProgramSystem extends createSystem({
     playSfx('grab');
     learning.action('program', name);
     this.renderProgram(-1);
+    if (shouldShowTurnTip(this.turnTipShown, c)) {
+      this.turnTipShown = true;
+      this.ui['prog-instr']?.setProperties({ text: t('prog.turnTip') });
+    }
   }
 
   /** Program row: each slot shows its block's icon (or "xN" for REPEAT) on its colour; `active` is outlined. */

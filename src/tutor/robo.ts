@@ -13,6 +13,7 @@ import { fetchAiHint } from './ai-client.js';
 import { AI_HINTS_SW, aiHintsAllowed, CLIENT_HINT_TIMEOUT_MS } from './ai-hint.js';
 import { builtinHint, type HintRequest, type Lang } from './hints.js';
 import { showHintBox } from './hint-box.js';
+import { programRunContext, programRunHint } from './program-hints.js';
 
 export type HintSource = 'builtin' | 'ai';
 /** Draws the hint. Called with the built-in text first, then possibly again with the AI text. */
@@ -88,11 +89,14 @@ export function startTutor({
     const id = ++latest;
     const l = getLang();
 
-    display(e.activity, e.code, builtinHint(e.activity, e.code, l), 'builtin');
+    // Level 2: say where the star is / which block bumped, from the run itself (F6).
+    const runHint = e.activity === 'program' ? programRunHint(e.code, e.detail, l) : undefined;
+    display(e.activity, e.code, runHint ?? builtinHint(e.activity, e.code, l), 'builtin');
     if (!aiHintsAllowed(l, aiSw)) return; // Kiswahili: reviewed built-in hints only
 
     const started = now();
-    const req: HintRequest = { activity: e.activity, code: e.code, attempt, lang: l, ...(e.detail ? { context: e.detail } : {}) };
+    const context = (e.activity === 'program' ? programRunContext(e.detail) : undefined) ?? e.detail;
+    const req: HintRequest = { activity: e.activity, code: e.code, attempt, lang: l, ...(context ? { context } : {}) };
     fetchHint(req)
       .then((text) => {
         if (!text || stopped || id !== latest || now() - started > aiTimeoutMs) return;
