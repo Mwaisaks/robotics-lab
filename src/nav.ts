@@ -33,4 +33,6 @@ export const NAV = {
   startLevel: (_level: 1 | 2 | 3 | 4 | 5): void => undefined,
   /** Set by the start screen: browser mode EXIT goes back to it. */
   exitToStart: (): void => undefined,
+  /** Set by the start screen: browser mode tells the BACK-button history which screen shows (src/shell/screen-history.ts). */
+  screen: (_screen: 'start' | 'menu' | 'level'): void => undefined,
 };

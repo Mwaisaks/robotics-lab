@@ -3,6 +3,7 @@ import { NAV } from '../nav.js';
 import { WEB } from '../web/state.js';
 import { getLang, onLangChange, setLang, t, type Lang } from './i18n.js';
 import { cleanPlayer, loadChoice, saveChoice, type Player, type SavedChoice } from './player.js';
+import { createScreenHistory, isGhostClick } from './screen-history.js';
 
 /**
  * Start screen on the flat page. Step 1 (once per device): class code + nickname,
@@ -192,8 +193,11 @@ export function setupStartScreen(world: World, options: StartScreenOptions = {})
       return;
     }
   });
-  guestButton.addEventListener('click', () => choose({ guest: true }));
+  guestButton.addEventListener('click', () => {
+    if (!fresh()) choose({ guest: true });
+  });
   changeButton.addEventListener('click', () => {
+    if (fresh()) return;
     const saved = loadChoice(storage());
     classInput.value = saved && 'player' in saved ? saved.player.classCode : '';
     nickInput.value = saved && 'player' in saved ? saved.player.nickname : '';
@@ -203,22 +207,42 @@ export function setupStartScreen(world: World, options: StartScreenOptions = {})
   const saved = loadChoice(storage());
   if (saved == null || !choose(saved)) showJoin();
 
+  // When the start screen last appeared: the click of the tap that opened it (EXIT on
+  // the 3D menu) must not press the DOM button now under the finger (phone test F2).
+  let shownAt = -Infinity;
   const show = () => {
     WEB.active = false;
     root.hidden = false;
+    shownAt = performance.now();
+    NAV.screen('start');
   };
+  const fresh = () => isGhostClick(performance.now(), shownAt);
 
   browserButton.addEventListener('click', () => {
+    if (fresh()) return;
     root.hidden = true;
     WEB.active = true;
     NAV.toMenu();
   });
   vrButton.addEventListener('click', () => {
+    if (fresh()) return;
     root.hidden = true;
     WEB.active = false;
     world.launchXR();
   });
   NAV.exitToStart = show;
+
+  // Phone/browser BACK: level -> menu -> start screen, never off the site (F3).
+  const screens = createScreenHistory(window.history, {
+    toMenu: () => {
+      if (WEB.active) NAV.toMenu();
+    },
+    toStart: () => {
+      if (WEB.active) show();
+    },
+  });
+  NAV.screen = (screen) => screens.show(screen);
+  window.addEventListener('popstate', (e) => screens.onPop(e.state));
 
   // Standard WebXR feature check; the button stays hidden if it fails.
   const xr = (navigator as Navigator & { xr?: { isSessionSupported(mode: string): Promise<boolean> } }).xr;
