@@ -9,7 +9,7 @@ Level specs: `program.md` (Level 2). `sort.md` and `circuit.md` to follow.
 | Code | When | EN | SW (draft) |
 | --- | --- | --- | --- |
 | `WRONG_BIN` | Part dropped in a bin that doesn't match its colour/shape | That bin is for a different part. Match the colour and the shape outline. | Kisanduku hicho ni cha kifaa kingine. Linganisha rangi na umbo. |
-| `OUT_OF_REACH` | Part held beyond the arm's reach (arm turns red) | The arm can't reach that far. Every robot has a workspace: the area it can reach. | Mkono wa roboti hauwezi kufika mbali hivyo. Kila roboti ina eneo inaloweza kufikia. |
+| `OUT_OF_REACH` | Part held beyond the arm's reach (arm turns red) | Too far for the arm. Keep parts inside its reach. (shown once per round) | Ni mbali mno kwa mkono. Weka vifaa karibu. |
 | `DROPPED_OFF_TABLE` | Part dropped outside the play area (it returns) | Oops, it fell off. Place parts gently inside the work area. | Lo, kimeanguka kutoka mezani. Weka vifaa taratibu ndani ya eneo la kazi. |
 
 ## Level 2: Program the robot (`program`)

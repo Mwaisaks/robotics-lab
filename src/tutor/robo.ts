@@ -31,7 +31,15 @@ export interface TutorOptions {
   aiTimeoutMs?: number;
   /** Override AI_HINTS_SW (tests). */
   aiSw?: boolean;
+  /** "activity|code" pairs whose hint shows at most once per round (until the activity starts again). */
+  oncePerRound?: ReadonlySet<string>;
 }
+
+/**
+ * Hints shown at most once per round. Level 1's arm reach warning comes on every
+ * stretched grab; after the first time the red forearm says enough (phone test F8).
+ */
+export const ONCE_PER_ROUND: ReadonlySet<string> = new Set(['sort|OUT_OF_REACH']);
 
 export interface Tutor {
   /** How many times this mistake happened since the activity (re)started. */
@@ -48,6 +56,7 @@ export function startTutor({
   now = Date.now,
   aiTimeoutMs = CLIENT_HINT_TIMEOUT_MS,
   aiSw = AI_HINTS_SW,
+  oncePerRound = ONCE_PER_ROUND,
 }: TutorOptions): Tutor {
   const getLang = typeof lang === 'function' ? lang : () => lang;
   const draw: ShowHint = show ?? ((text, source) => showHintBox(text, source, getLang()));
@@ -75,6 +84,7 @@ export function startTutor({
     const key = `${e.activity}|${e.code}`;
     const attempt = (counts.get(key) ?? 0) + 1;
     counts.set(key, attempt);
+    if (attempt > 1 && oncePerRound.has(key)) return; // already explained this round
     const id = ++latest;
     const l = getLang();
 
