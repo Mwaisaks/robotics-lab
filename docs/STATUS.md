@@ -5,7 +5,7 @@ Next: 12:30am Rebecca's PRs merged + Robo live + tag demo-1 · 1:15am lab room m
 
 | Who | Working on (branch) | Done | Blocked by | Updated |
 |---|---|---|---|---|
-| Phenny | Buildathon: README (this PR) | Buildathon #45-#50: hint parity test, sync timeout + rate limit, EN/SW switch, keep-alive, browser wording, Kiswahili built-in only | Supabase restore (Rebecca) for dashboard check + tag buildathon-sv-2 | 12 Dec 7:30am |
+| Phenny | Phone test fixes F1-F12: #58 text + reach hint (merged), #59 BACK/EXIT (merged), #60 Level 2, #61 tap areas + ZOOM, #62 class codes | Buildathon #45-#51 merged, tag buildathon-sv-2; Supabase restored (keep-alive green since 13 Dec, dashboard live) | Phone + Quest retest after merge | 14 Dec 7:30am |
 | Joshua | | | | |
 | Rebecca | feat/tutor-robo (pushed, PR next) | Supabase schema; built-in hints; /api/hint on Gemini (model chain, 3 s, cache); Robo hook + browser hint box | Phenny: one line in src/index.ts to start Robo; Vercel LLM_API_KEY | 19 Nov 8:15pm |
 
