@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { shouldShowTurnTip } from '../../../src/core/program/turn-tip.js';
+import { shouldShowTurnTip, turnButtonStyle } from '../../../src/core/program/turn-tip.js';
 import { STRINGS } from '../../../src/shell/i18n.js';
 
 describe('turn tip (F5)', () => {
@@ -17,5 +17,12 @@ describe('turn tip (F5)', () => {
       expect(STRINGS[lang]['prog.turnTip'].split(/\s+/).length).toBeLessThanOrEqual(5);
       expect(STRINGS[lang]['prog.turn']).toMatch(/^[A-Z]+$/);
     }
+  });
+});
+
+describe('TURN button look', () => {
+  it('browser: bigger arrows and the L/R label; headset unchanged', () => {
+    expect(turnButtonStyle(true)).toEqual({ big: true });
+    expect(turnButtonStyle(false)).toEqual({ big: false });
   });
 });

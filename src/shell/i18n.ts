@@ -25,6 +25,8 @@ export const STRINGS = {
     'zoom.in': 'ZOOM IN',
     'zoom.out': 'ZOOM OUT',
     'prog.turn': 'TURN',
+    'prog.turnL': 'L',
+    'prog.turnR': 'R',
     'prog.turnTip': 'TURN changes direction; FORWARD moves.',
   },
   sw: {
@@ -47,6 +49,9 @@ export const STRINGS = {
     'zoom.in': 'KUZA',
     'zoom.out': 'PUNGUZA',
     'prog.turn': 'GEUKA',
+    // L / R on purpose: KUSHOTO / KULIA don't fit the button, and K / K would be ambiguous.
+    'prog.turnL': 'L',
+    'prog.turnR': 'R',
     'prog.turnTip': 'GEUKA hubadilisha uelekeo; FORWARD husogeza.',
   },
 } as const satisfies Record<Lang, Record<string, string>>;

@@ -275,6 +275,19 @@
     margin-right: 8px;
   }
 
+  .turn-big {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    color: #1c1d20;
+  }
+
+  .turn-side {
+    font-size: 22px;
+    font-weight: 700;
+    margin-left: 6px;
+  }
+
   .micro-label {
     font-size: 18px;
   }
@@ -535,11 +548,15 @@
       <div class="row-buttons">
         <Button id="cmd-left" class="cmd grow">
           <ButtonLabel id="cmd-left-label" class="cmd-label turn-label">TURN</ButtonLabel>
-          <ButtonIcon><RotateCcw></RotateCcw></ButtonIcon>
+          <ButtonIcon id="cmd-left-iconbox"><RotateCcw></RotateCcw></ButtonIcon>
+          <RotateCcw id="cmd-left-big" class="turn-big" style="display: none"></RotateCcw>
+          <ButtonLabel id="cmd-left-side" class="turn-side" style="display: none">L</ButtonLabel>
         </Button>
         <Button id="cmd-right" class="cmd grow">
           <ButtonLabel id="cmd-right-label" class="cmd-label turn-label">TURN</ButtonLabel>
-          <ButtonIcon><RotateCw></RotateCw></ButtonIcon>
+          <ButtonIcon id="cmd-right-iconbox"><RotateCw></RotateCw></ButtonIcon>
+          <RotateCw id="cmd-right-big" class="turn-big" style="display: none"></RotateCw>
+          <ButtonLabel id="cmd-right-side" class="turn-side" style="display: none">R</ButtonLabel>
         </Button>
         <Button id="cmd-rep" class="cmd grow">
           <ButtonIcon><Repeat></Repeat></ButtonIcon>

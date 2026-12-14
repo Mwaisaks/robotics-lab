@@ -24,7 +24,7 @@ import { programActivity, type Block, type ProgramState, type Step } from './cor
 import { reportRun } from './core/program/report.js';
 import { learning, modeOf } from './learning.js';
 import { createPressGate } from './core/press-gate.js';
-import { shouldShowTurnTip } from './core/program/turn-tip.js';
+import { shouldShowTurnTip, turnButtonStyle } from './core/program/turn-tip.js';
 import { onLangChange, t } from './shell/i18n.js';
 
 /**
@@ -214,7 +214,7 @@ export class ProgramSystem extends createSystem({
       'prog-title', 'prog-instr', 'prog-edit', 'prog-done', 'done-title', 'done-text',
       'next-button', 'next-label', 'menu-button-done', 'menu-button-prog', 'prog-undo', 'prog-clear', 'prog-run',
       ...CMDS.map((c) => `cmd-${c}`),
-      'cmd-left-label', 'cmd-right-label',
+      'cmd-left-label', 'cmd-right-label', 'cmd-left-big', 'cmd-right-big', 'cmd-left-iconbox', 'cmd-right-iconbox', 'cmd-left-side', 'cmd-right-side',
     ];
     for (let i = 0; i < MAX_BLOCKS; i++) {
       ids.push(`slot-${i}`, `slot-${i}-n`);
@@ -245,6 +245,8 @@ export class ProgramSystem extends createSystem({
     // TURN labels follow the language (the arrow icons say which way).
     const turnLabels = () => {
       for (const id of ['cmd-left-label', 'cmd-right-label']) this.ui[id]?.setProperties({ text: t('prog.turn') });
+      this.ui['cmd-left-side']?.setProperties({ text: t('prog.turnL') });
+      this.ui['cmd-right-side']?.setProperties({ text: t('prog.turnR') });
     };
     turnLabels();
     this.cleanupFuncs.push(onLangChange(turnLabels));
@@ -254,6 +256,15 @@ export class ProgramSystem extends createSystem({
 
   start(): void {
     this.wireUI();
+    // TURN buttons: big arrows + L/R on phones and laptops, unchanged in the headset.
+    const look = turnButtonStyle(modeOf(this.world) === 'web');
+    for (const d of ['left', 'right']) {
+      this.ui[`cmd-${d}-iconbox`]?.setProperties({ display: look.big ? 'none' : 'flex' });
+      this.ui[`cmd-${d}-big`]?.setProperties({ display: look.big ? 'flex' : 'none' });
+      this.ui[`cmd-${d}-side`]?.setProperties({ display: look.big ? 'flex' : 'none' });
+      // Phone width: the word TURN doesn't fit beside a big arrow, so browser mode shows arrow + L/R.
+      this.ui[`cmd-${d}-label`]?.setProperties({ display: look.big ? 'none' : 'flex' });
+    }
     this.buildScene();
     placeGamePanel(this.world);
     this.loadChallenge(0);
