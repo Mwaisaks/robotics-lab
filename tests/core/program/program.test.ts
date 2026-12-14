@@ -489,7 +489,7 @@ describe('programActivity.apply: run, tries, mistakes', () => {
 
   it('MISSED_GOAL reported as its own code', () => {
     const s = runOnce(0, [F]);
-    expect(s.lastRun?.mistake).toEqual({ code: 'MISSED_GOAL' });
+    expect(s.lastRun?.mistake).toEqual({ code: 'MISSED_GOAL', detail: 'missed:2,0' }); // star 2 squares ahead
     expect(s.lastRun?.result?.outcome).toBe('MISSED_GOAL');
     expect(s.bestStars).toBe(0);
     expect(programActivity.isComplete(s)).toBe(false);
@@ -498,16 +498,16 @@ describe('programActivity.apply: run, tries, mistakes', () => {
   it('HIT_WALL with no turn fix reports HIT_WALL', () => {
     // Challenge 1: LEFT then 3 FORWARD hits the W edge; swapped (RIGHT) hits the E edge.
     const s = runOnce(0, [L, F, F, F]);
-    expect(s.lastRun?.mistake).toEqual({ code: 'HIT_WALL' });
+    expect(s.lastRun?.mistake).toEqual({ code: 'HIT_WALL', detail: 'bump:wall,4,fwd' }); // block 4 bumped
   });
 
   it('HIT_WALL going BACK reports HIT_WALL', () => {
-    expect(runOnce(0, [B]).lastRun?.mistake).toEqual({ code: 'HIT_WALL' });
+    expect(runOnce(0, [B]).lastRun?.mistake).toEqual({ code: 'HIT_WALL', detail: 'bump:wall,1,back' });
   });
 
   it('HIT_OBSTACLE with no turn fix reports HIT_OBSTACLE', () => {
     const s = runOnce(2, [F, F, F]);
-    expect(s.lastRun?.mistake).toEqual({ code: 'HIT_OBSTACLE' });
+    expect(s.lastRun?.mistake).toEqual({ code: 'HIT_OBSTACLE', detail: 'bump:obstacle,2,fwd' });
     expect(s.mistakes).toBe(1);
   });
 
@@ -534,7 +534,7 @@ describe('programActivity.apply: run, tries, mistakes', () => {
   });
 
   it('a program with no turns never reports WRONG_TURN', () => {
-    expect(runOnce(0, [F, F]).lastRun?.mistake).toEqual({ code: 'MISSED_GOAL' });
+    expect(runOnce(0, [F, F]).lastRun?.mistake).toEqual({ code: 'MISSED_GOAL', detail: 'missed:1,0' });
   });
 
   it('failed swap check does not count as an extra try', () => {
@@ -584,7 +584,7 @@ describe('programActivity: stars and completion', () => {
     s = programActivity.apply(s, { type: 'clear' });
     s = programActivity.apply(s, { type: 'add', block: B });
     s = programActivity.apply(s, { type: 'run' });
-    expect(s.lastRun?.mistake).toEqual({ code: 'HIT_WALL' });
+    expect(s.lastRun?.mistake).toEqual({ code: 'HIT_WALL', detail: 'bump:wall,1,back' });
     expect(s.bestStars).toBe(3);
     expect(programActivity.isComplete(s)).toBe(true);
   });

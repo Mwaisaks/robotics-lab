@@ -24,6 +24,8 @@ export const STRINGS = {
     'lang.label': 'Language',
     'zoom.in': 'ZOOM IN',
     'zoom.out': 'ZOOM OUT',
+    'prog.turn': 'TURN',
+    'prog.turnTip': 'TURN changes direction; FORWARD moves.',
   },
   sw: {
     'start.title': 'Robotics Lab',
@@ -44,6 +46,8 @@ export const STRINGS = {
     'lang.label': 'Lugha',
     'zoom.in': 'KUZA',
     'zoom.out': 'PUNGUZA',
+    'prog.turn': 'GEUKA',
+    'prog.turnTip': 'GEUKA hubadilisha uelekeo; FORWARD husogeza.',
   },
 } as const satisfies Record<Lang, Record<string, string>>;
 

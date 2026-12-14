@@ -200,7 +200,8 @@ export class GameSystem extends createSystem({
       'exit-button-menu': () => {
         if (this.phase() !== PHASE_MENU) return;
         if (WEB.active) NAV.exitToStart();
-        else this.world.exitXR();
+        // The second event of the same press (click after pointerdown) must not call exitXR on the flat page.
+        else if (this.world.visibilityState.peek() !== VisibilityState.NonImmersive) this.world.exitXR();
       },
       'skip-button': () => {
         if (this.phase() !== PHASE_TUTORIAL) return;
@@ -235,6 +236,7 @@ export class GameSystem extends createSystem({
     if (phase === PHASE_BUILD) NAV.stopBuild();
     if (phase === PHASE_MICRO) NAV.stopMicro();
     this.stopRound();
+    if (WEB.active) NAV.screen('level');
     if (level === 1) {
       setLabMode(this.world, 'sort');
       this.state.setValue(GameState, 'phase', PHASE_START);
@@ -275,6 +277,7 @@ export class GameSystem extends createSystem({
     setLabMode(this.world, 'sort');
     this.state.setValue(GameState, 'phase', PHASE_MENU);
     this.showView(PHASE_MENU);
+    if (WEB.active) NAV.screen('menu');
     // Menu ticks: Light it up (3a) and Build the robot (3b) are separate buttons now.
     const ticks = [['tick-1', 1], ['tick-2', 2], ['tick-3', '3a'], ['tick-3b', '3b']] as const;
     for (const [id, level] of ticks) {
