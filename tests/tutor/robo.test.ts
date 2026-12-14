@@ -129,6 +129,14 @@ describe('startTutor', () => {
     for (const lang of ['en', 'sw'] as const) expect(builtinHint('sort', 'OUT_OF_REACH', lang).split(/\s+/).length).toBeLessThanOrEqual(10);
   });
 
+  it('tells the card which mistake the hint is about (for its concept label)', () => {
+    const bus = createEventBus();
+    const about: unknown[] = [];
+    startTutor({ lang: 'en', bus, show: (_t, _s, a) => about.push(a), fetchHint: async () => null });
+    bus.emit({ type: 'mistake', activity: 'circuit', code: 'LED_REVERSED', t: 1 });
+    expect(about).toEqual([{ activity: 'circuit', code: 'LED_REVERSED' }]);
+  });
+
   it('uses the current language from a getter', () => {
     let lang: 'en' | 'sw' = 'en';
     const { shown, fetchMock, mistake } = setup(async () => null, () => lang);

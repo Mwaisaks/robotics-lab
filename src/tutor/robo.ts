@@ -9,6 +9,7 @@
  * Headset mode: pass `show` to draw the hint on an in-world panel instead.
  */
 import { events as appEvents, type ActivityId, type EventBus } from '../core/events.js';
+import { conceptName, conceptOf } from '../core/concepts.js';
 import { fetchAiHint } from './ai-client.js';
 import { AI_HINTS_SW, aiHintsAllowed, CLIENT_HINT_TIMEOUT_MS } from './ai-hint.js';
 import { builtinHint, type HintRequest, type Lang } from './hints.js';
@@ -16,8 +17,13 @@ import { showHintBox } from './hint-box.js';
 import { programRunContext, programRunHint } from './program-hints.js';
 
 export type HintSource = 'builtin' | 'ai';
+/** The mistake a hint is about (so the card can name its concept, src/core/concepts.ts). */
+export interface HintAbout {
+  activity: ActivityId;
+  code: string;
+}
 /** Draws the hint. Called with the built-in text first, then possibly again with the AI text. */
-export type ShowHint = (text: string, source: HintSource) => void;
+export type ShowHint = (text: string, source: HintSource, about?: HintAbout) => void;
 
 export interface TutorOptions {
   /** Current language, or a getter so a language toggle takes effect on the next hint. */
@@ -60,14 +66,19 @@ export function startTutor({
   oncePerRound = ONCE_PER_ROUND,
 }: TutorOptions): Tutor {
   const getLang = typeof lang === 'function' ? lang : () => lang;
-  const draw: ShowHint = show ?? ((text, source) => showHintBox(text, source, getLang()));
+  const draw: ShowHint =
+    show ??
+    ((text, source, about) => {
+      const concept = about ? conceptOf(about.activity, about.code) : undefined;
+      showHintBox(text, source, getLang(), concept ? conceptName(concept, getLang()) : undefined);
+    });
   const counts = new Map<string, number>();
   let latest = 0; // id of the newest mistake; older AI answers are dropped
   let stopped = false;
 
   const display = (activity: ActivityId, code: string, text: string, source: HintSource) => {
     try {
-      draw(text, source);
+      draw(text, source, { activity, code });
     } catch (err) {
       console.error('[robo] show failed', err);
       return;
