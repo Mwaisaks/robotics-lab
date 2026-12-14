@@ -61,7 +61,7 @@
 <Panel class="panel-root">
   <div class="panel-content">
     <div class="eyebrow">MIXED REALITY PUZZLE</div>
-    <div class="heading">Robot Arm Lab</div>
+    <div class="heading">Robotics Lab</div>
     <div class="body">Hands-only robotics sorting practice.</div>
     <div class="body">Sit at a table, then enter XR.</div>
   </div>

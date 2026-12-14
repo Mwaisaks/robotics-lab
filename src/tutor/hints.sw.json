@@ -1,7 +1,7 @@
 {
   "sort": {
     "WRONG_BIN": "Kisanduku hicho ni cha kifaa kingine. Linganisha rangi na umbo.",
-    "OUT_OF_REACH": "Mkono wa roboti hauwezi kufika mbali hivyo. Kila roboti ina eneo inaloweza kufikia.",
+    "OUT_OF_REACH": "Ni mbali mno kwa mkono. Weka vifaa karibu.",
     "DROPPED_OFF_TABLE": "Lo, kimeanguka kutoka mezani. Weka vifaa taratibu ndani ya eneo la kazi."
   },
   "program": {

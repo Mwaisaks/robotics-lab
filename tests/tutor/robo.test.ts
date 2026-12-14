@@ -105,6 +105,30 @@ describe('startTutor', () => {
     expect(fetchMock.mock.calls[fetchMock.mock.calls.length - 1]![0].attempt).toBe(1);
   });
 
+  it('shows the Level 1 reach hint at most once per round (F8)', () => {
+    const { bus, shown, fetchMock } = setup();
+    const reach = () => bus.emit({ type: 'mistake', activity: 'sort', code: 'OUT_OF_REACH', t: 1 });
+    reach();
+    reach();
+    reach();
+    expect(shown).toEqual([[builtinHint('sort', 'OUT_OF_REACH', 'en'), 'builtin']]);
+    expect(fetchMock).toHaveBeenCalledTimes(1); // no AI call for the repeats either
+    bus.emit({ type: 'activity_started', activity: 'sort', challenge: 0, mode: 'web', t: 2 }); // new round
+    reach();
+    expect(shown).toHaveLength(2);
+  });
+
+  it('still shows other hints every time', () => {
+    const { shown, mistake } = setup();
+    mistake('HIT_WALL');
+    mistake('HIT_WALL');
+    expect(shown).toHaveLength(2);
+  });
+
+  it('keeps the reach hint short (F8)', () => {
+    for (const lang of ['en', 'sw'] as const) expect(builtinHint('sort', 'OUT_OF_REACH', lang).split(/\s+/).length).toBeLessThanOrEqual(10);
+  });
+
   it('uses the current language from a getter', () => {
     let lang: 'en' | 'sw' = 'en';
     const { shown, fetchMock, mistake } = setup(async () => null, () => lang);
